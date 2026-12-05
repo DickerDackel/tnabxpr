@@ -35,7 +35,7 @@ def mk_slider(spritesheet, name, p0, p1, duration, *args, **kwargs):
 
 class Splash(_BaseState):
     def __init__(self, app):
-        super().__init__(app, press_enter=False)
+        super().__init__(app)
 
     def reset(self, *args, **kwargs):
         super().reset()
@@ -85,14 +85,3 @@ class Splash(_BaseState):
             eid = mk_text_label('nova physics', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
         self.crond.add(Cooldown(2.6), callback)
-
-    def update(self, dt):
-        super().update(dt)
-
-        self.crond.update()
-
-        ecs.run_system(cs.sys_lerp_position, cs.Comp.LERP_POSITION, cs.Comp.PRSA)
-
-    def draw(self):
-        # debug_grid(self.app.renderer, self.layout)
-        super().draw()

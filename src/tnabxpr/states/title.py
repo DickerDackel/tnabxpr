@@ -24,7 +24,6 @@ from tnabxpr.utils import add_followup, nova_update_collision_filter
 
 
 def setup_nova(space, grid):
-    space.clear()
     space.gravity = nova.Vector2(0, 0)
 
     def nova_object_from_rect(space, r):
@@ -108,24 +107,3 @@ class Title(_BaseState):
         eid = ecs.create_entity()
         ecs.add_component(eid, cs.Comp.PRSA, prsa)
         ecs.add_component(eid, cs.Comp.EMITTER, emitter)
-
-    def update(self, dt):
-        super().update(dt)
-
-        G.space.step(dt)
-
-        ecs.run_system(cs.sys_lerp_alpha, cs.Comp.LERP_ALPHA, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_angle, cs.Comp.LERP_ANGLE, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_momentum, cs.Comp.LERP_MOMENTUM, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_position, cs.Comp.LERP_POSITION, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_scale, cs.Comp.LERP_SCALE, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_emitter, cs.Comp.EMITTER, cs.Comp.PRSA)
-        ecs.run_system(zcs.sys_prsa_from_nova, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.PRSA_FROM_NOVA)
-        ecs.run_system(cs.sys_lifetime, cs.Comp.LIFETIME)
-        ecs.run_system(cs.sys_followup, cs.Comp.IS_KILLED, cs.Comp.FOLLOWUP)
-        ecs.run_system(cs.sys_reap, cs.Comp.IS_KILLED)
-
-    def draw(self):
-        super().draw()
-
-        # debug_grid(self.app.renderer, self.layout)

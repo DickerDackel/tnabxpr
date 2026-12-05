@@ -35,10 +35,3 @@ class Highscores(_BaseState):
             else:
                 pos = self.layout(1, 3 + i - (l // 2)).bottomright
                 mk_text_label(f'{initials} - {score:>08}', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
-
-    def update(self, dt):
-        super().update(dt)
-
-    def draw(self):
-        # debug_grid(self.app.renderer, self.layout)
-        super().draw()

@@ -27,8 +27,8 @@ def _get_random_sprite(sprite_list):
 
 
 class SelfCheck(_BaseState):
-    def __init__(self, app, press_enter=True):
-        super().__init__(app, press_enter=True)
+    def __init__(self, app, press_enter=False):
+        super().__init__(app, press_enter)
 
     def reset(self, *args, **kwargs):
         super().reset()

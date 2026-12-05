@@ -16,6 +16,7 @@ class ECSDomains(StrEnum):
     MOMENTUM_MUTATORS = auto()
     LIFECYCLE = auto()
 
+
 class Entity(StrEnum):
     PLAYER = auto()
     CARDSTACK = auto()

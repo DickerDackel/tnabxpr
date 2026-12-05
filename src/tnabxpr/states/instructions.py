@@ -54,10 +54,3 @@ class Instructions(_BaseState):
 
         pos = self.layout(1, 7).midbottom
         mk_text_label('Catch balls by getting close to them', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
-
-    def update(self, dt):
-        super().update(dt)
-
-    def draw(self):
-        # debug_grid(self.app.renderer, self.layout)
-        super().draw()

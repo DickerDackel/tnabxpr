@@ -11,6 +11,7 @@ from ddframework.statemachine import StateMachine
 from glm import vec2
 from pgcooldown import Cooldown, CronD, LerpThing, LTRepeat
 
+import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
@@ -23,10 +24,10 @@ class _StateTemplate(GameState):
         super().__init__(app)
         self.crond = CronD()
         self.layout = GridLayout.from_cellsize(self.app.logical_rect, 16, 16)
-        self.paused = False
 
     def reset(self, *args, **kwargs):
         ecs.reset()
+        G.space.clear()
         self.crond.heap.clear()
 
         # global -------------------------------------------------------
@@ -41,16 +42,22 @@ class _StateTemplate(GameState):
                                  cs.sys_crond, cs.sys_timer, cs.sys_emitter)
 
         # Dynamics and mutators ----------------------------------------
+        ecs.add_system(tcs.sys_prsa_from_nova, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.PRSA_FROM_NOVA)
+        ecs.add_system(tcs.sys_prsa_and_momentum_to_nova, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.NOVA_BODY, cs.Comp.PRSA_TO_NOVA)
         ecs.add_system(cs.sys_lerp_alpha, cs.Comp.LERP_ALPHA, cs.Comp.PRSA)
         ecs.add_system(cs.sys_lerp_angle, cs.Comp.LERP_ANGLE, cs.Comp.PRSA)
         ecs.add_system(cs.sys_lerp_momentum, cs.Comp.LERP_MOMENTUM, cs.Comp.PRSA)
         ecs.add_system(cs.sys_lerp_position, cs.Comp.LERP_POSITION, cs.Comp.PRSA)
         ecs.add_system(cs.sys_lerp_scale, cs.Comp.LERP_SCALE, cs.Comp.PRSA)
         ecs.add_system(cs.sys_sprite_anim, cs.Comp.SPRITE_ANIM)
+        ecs.add_system(tcs.sys_shake, cs.Comp.SHAKE, cs.Comp.PRSA)
         ecs.add_system_to_domain(ECSDomains.DYNAMICS_MUTATORS,
+                                 tcs.sys_prsa_from_nova,
+                                 tcs.sys_prsa_and_momentum_to_nova,
                                  cs.sys_lerp_alpha, cs.sys_lerp_angle,
                                  cs.sys_lerp_momentum, cs.sys_lerp_position,
-                                 cs.sys_lerp_scale, cs.sys_sprite_anim)
+                                 cs.sys_lerp_scale, cs.sys_sprite_anim,
+                                 tcs.sys_shake)
 
         # Aiming -------------------------------------------------------
         ecs.add_system(cs.sys_anchor, cs.Comp.PRSA, cs.Comp.ANCHOR)
@@ -63,7 +70,7 @@ class _StateTemplate(GameState):
                                  cs.sys_align_momentum, cs.sys_align_with,
                                  cs.sys_bounce)
 
-        # Tracken ------------------------------------------------------
+        # Tracking -----------------------------------------------------
         ecs.add_system(cs.sys_track_direct, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.TRACK_DIRECT)
         ecs.add_system(cs.sys_track_propnav, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.TRACK_PROPNAV)
         ecs.add_system_to_domain(ECSDomains.TRACKING,
@@ -97,8 +104,6 @@ class _StateTemplate(GameState):
         elif e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE or pygame.K_q and e.mod & pygame.KMOD_CTRL:
                 raise StateExit(-1)
-            elif e.key == pygame.K_p:
-                self.paused = not self.paused
         elif e.type == pygame.MOUSEBUTTONDOWN:
             ...
         elif e.type == pygame.MOUSEBUTTONUP:
@@ -107,24 +112,29 @@ class _StateTemplate(GameState):
         G.mp = self.app.renderer.coordinates_from_window(pygame.mouse.get_pos())
         G.mb = pygame.mouse.get_pressed()
         G.keys = pygame.key.get_pressed()
+        print(G.mp)
 
     def dispatch_state(self, dt):
         ...
 
-    def update(self, dt):
-        if self.paused: return
-
-        self.crond.update()
-
-        self.dispatch_state(dt)
-
+    def run_domains(self, dt):
         ecs.run_domain(ECSDomains.GLOBAL, mouse=G.mp)
-        ecs.run_domain(ECSDomains.TIME_BASED)
+        if not self.app.is_stacked(self):
+            ecs.run_domain(ECSDomains.TIME_BASED)
         ecs.run_domain(ECSDomains.DYNAMICS_MUTATORS)
         ecs.run_domain(ECSDomains.AIMING)
         ecs.run_domain(ECSDomains.TRACKING, dt=dt)
         ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
         ecs.run_domain(ECSDomains.LIFECYCLE)
+
+    def update(self, dt):
+        if not self.app.is_stacked(self):
+            self.crond.update()
+
+        G.space.step(dt)
+
+        self.dispatch_state(dt)
+        self.run_domains(dt)
 
     def draw(self):
         # debug_grid(self.app.renderer, self.layout)

@@ -28,6 +28,7 @@ class _BaseState(_StateTemplate):
         self.layout = GridLayout(self.app.logical_rect, 3, 12)
 
     def reset(self, *args, **kwargs):
+        super().reset()
         self.cd_state.reset()
 
         if self.press_enter:
@@ -37,7 +38,9 @@ class _BaseState(_StateTemplate):
     def dispatch_event(self, e):
         super().dispatch_event(e)
         if e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_RETURN and self.press_enter:
+            if e.key == pygame.K_SPACE:
+                raise StateExit(0)
+            elif e.key == pygame.K_RETURN and self.press_enter:
                 raise StateExit(1)
 
     def update(self, dt):

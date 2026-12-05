@@ -171,6 +171,7 @@ def mk_loot_drop(pos, target, amount):
         propnav = cs.TrackPropNav(Entity.CARDSTACK, allowed_angle=480, splash_radius=16)
 
         eid = mk_base_sprite('tileset_legacy', card, pos, scale=1.5)
+        ecs.add_component(eid, cs.Comp.IS_LOOT, True)
         ecs.add_component(eid, cs.Comp.MOMENTUM, momentum)
         ecs.add_component(eid, cs.Comp.LERP_SCALE, lerp_scale)
         ecs.add_component(eid, cs.Comp.LERP_ANGLE, lerp_angle)
@@ -231,9 +232,9 @@ def mk_mob(pos, sprite, march_delay=0):
         ecs.add_component(eid, cs.Comp.MARCH_COOLDOWN, cd)
 
     eid = ecs.create_entity()
+    ecs.add_component(eid, cs.Comp.IS_MOB, True)
     ecs.add_component(eid, cs.Comp.SPRITE, sprite)
     ecs.add_component(eid, cs.Comp.PRSA, prsa)
-    ecs.add_component(eid, cs.Comp.IS_MOB, True)
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
     ecs.add_component(eid, cs.Comp.HEALTH, C.MOB_HEALTH_INITIAL)
     ecs.add_component(eid, cs.Comp.DAMAGE, C.MOB_DAMAGE_INITIAL)

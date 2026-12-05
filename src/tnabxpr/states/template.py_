@@ -58,6 +58,9 @@ class State(_StateTemplate):
          'run':   self.update_run,
          'teardown': self.update_teardown}[self.state](dt)
 
+    def run_domains(dt):
+        ...
+
     def update_setup(self, dt):
         ...
 

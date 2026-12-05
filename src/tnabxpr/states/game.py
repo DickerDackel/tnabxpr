@@ -27,34 +27,37 @@ from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
                               mk_crosshair, mk_loot_drop, mk_mob_drop,
                               mk_player, mk_playfield, mk_shaker)
 from tnabxpr.utils import add_followup, nova_update_collision_filter
-from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
+from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
 from tnabxpr.states.countdown import Countdown
 from tnabxpr.states.message import Message
 from tnabxpr.wave import read_level
+from tnabxpr.states.statetemplate import _StateTemplate
 
 
 class Phases(StrEnum):
     SETUP = auto()
-    LOAD_LEVEL = auto()
+    SWITCH_LEVEL = auto()
     COUNTDOWN = auto()
+    LOAD_LEVEL = auto()
     PLAY = auto()
     YEAH = auto()
     LINGER = auto()
 
 
 sm = StateMachine()
-sm.add(Phases.SETUP, Phases.LOAD_LEVEL)
-sm.add(Phases.LOAD_LEVEL, Phases.COUNTDOWN, Phases.LINGER)
-sm.add(Phases.COUNTDOWN, Phases.PLAY)
+sm.add(Phases.SETUP, Phases.SWITCH_LEVEL)
+sm.add(Phases.SWITCH_LEVEL, Phases.COUNTDOWN, Phases.LINGER)
+sm.add(Phases.COUNTDOWN, Phases.LOAD_LEVEL)
+sm.add(Phases.LOAD_LEVEL, Phases.PLAY, Phases.LINGER)
 sm.add(Phases.PLAY, Phases.YEAH, Phases.LINGER)
-sm.add(Phases.YEAH, Phases.LOAD_LEVEL)
+sm.add(Phases.YEAH, Phases.SWITCH_LEVEL)
 sm.add(Phases.LINGER, None)
 
 
 def setup_nova(space, grid):
-    space.clear()
-
+    # space.clear()
+    #
     def nova_object_from_rect(space, r):
         body = nova.RigidBody(type=nova.RigidBodyType.STATIC,
                               material=C.ZE_ELASTIC_MATERIAL,
@@ -90,7 +93,7 @@ def setup_nova(space, grid):
     return space
 
 
-class Game(GameState):
+class Game(_StateTemplate):
     def __init__(self, app):
         self.app = app
         self.crond = CronD()
@@ -112,12 +115,13 @@ class Game(GameState):
         self.balls_fired = 0
 
     def reset(self, *args, **kwargs):
-        ecs.reset()
-        self.crond.heap = []
-        setup_nova(G.space, self.grid_playfield, self.collision)
+        super().reset()
+        # ecs.reset()
+        # self.crond.heap = []
+        setup_nova(G.space, self.grid_playfield)
 
-        G.space.set_contact_callback(collision, nova.ContactEventType.ADDED)
-        G.space.set_contact_callback(passthrough, nova.ContactEventType.ADDED)
+        G.space.set_contact_callback(self.collision, nova.ContactEventType.ADDED)
+        # G.space.set_contact_callback(passthrough, nova.ContactEventType.ADDED)
 
         self.walker = sm.walker()
         self.state = next(self.walker)
@@ -133,22 +137,14 @@ class Game(GameState):
         unpause_all_sounds()
 
     def dispatch_event(self, e):
-        if e.type == pygame.QUIT:
-            raise StateExit(-1)
-        elif e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_ESCAPE:
-                raise StateExit(0)
-            elif e.key == pygame.K_p:
+        super().dispatch_event(e)
+
+        if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_p:
                 pause_all_sounds()
                 self.app.push(Pause(self.app), StackPermissions.DRAW)
         elif e.type == pygame.MOUSEMOTION:
             self.emouse_pos = e.pos
-
-    def update(self, dt):
-        ecs.healthcheck()
-        G.keys = pygame.key.get_pressed()
-        G.mp = vec2(self.app.renderer.coordinates_from_window(pygame.mouse.get_pos()))
-        G.mb = pygame.mouse.get_pressed()
 
         v = vec2()
         if G.keys[pygame.K_w]: v += (0, -1)
@@ -158,58 +154,32 @@ class Game(GameState):
         if glm.length(v): v = glm.normalize(v)
         ecs.update_component(Entity.PLAYER, cs.Comp.MOMENTUM, v * C.PLAYER_SPEED)
 
-        self.crond.update()
-        G.space.step(dt)
+    def dispatch_state(self, dt):
+        # ecs.healthcheck()
 
-        {Phases.SETUP:      self.phase_setup,
-         Phases.LOAD_LEVEL: self.phase_load_level,
-         Phases.COUNTDOWN:  self.phase_countdown,
-         Phases.PLAY:       self.phase_play,
-         Phases.YEAH:       self.phase_yeah,
-         Phases.LINGER:     self.phase_linger}[self.state](dt)
+        state_fn = {Phases.SETUP:        self.phase_setup,
+                    Phases.SWITCH_LEVEL: self.phase_switch_level,
+                    Phases.COUNTDOWN:    self.phase_countdown,
+                    Phases.LOAD_LEVEL:   self.phase_load_level,
+                    Phases.PLAY:         self.phase_play,
+                    Phases.YEAH:         self.phase_yeah,
+                    Phases.LINGER:       self.phase_linger}[self.state]
+        state_fn(dt)
 
-        # global -------------------------------------------------------
-        ecs.run_system(cs.sys_mouse, cs.Comp.PRSA, cs.Comp.WANTS_MOUSE, mouse=G.mp)
-
-        # Time based ---------------------------------------------------
+    def run_domains(self, dt):
+        ecs.run_domain(ECSDomains.GLOBAL, mouse=G.mp)
         if not self.app.is_stacked(self):
-            ecs.run_system(cs.sys_crond, cs.Comp.CROND)
-            ecs.run_system(cs.sys_timer, cs.Comp.TIMER)
-            ecs.run_system(cs.sys_emitter, cs.Comp.EMITTER, cs.Comp.PRSA)
-
-        # Dynamics and mutators ----------------------------------------
+            ecs.run_domain(ECSDomains.TIME_BASED)
         ecs.run_system(zcs.sys_catch_ball, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL, player=Entity.PLAYER)
-        ecs.run_system(zcs.sys_prsa_from_nova, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.PRSA_FROM_NOVA)
-        ecs.run_system(zcs.sys_prsa_and_momentum_to_nova, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.NOVA_BODY, cs.Comp.PRSA_TO_NOVA)
-        ecs.run_system(cs.sys_lerp_alpha, cs.Comp.LERP_ALPHA, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_angle, cs.Comp.LERP_ANGLE, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_momentum, cs.Comp.LERP_MOMENTUM, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_position, cs.Comp.LERP_POSITION, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_lerp_scale, cs.Comp.LERP_SCALE, cs.Comp.PRSA)
-        ecs.run_system(cs.sys_sprite_anim, cs.Comp.SPRITE_ANIM)
-        ecs.run_system(zcs.sys_shake, cs.Comp.SHAKE, cs.Comp.PRSA)
-
-        # Aiming and tracking ------------------------------------------
-        ecs.run_system(cs.sys_anchor, cs.Comp.PRSA, cs.Comp.ANCHOR)
-        ecs.run_system(cs.sys_aim_at, cs.Comp.PRSA, cs.Comp.ANCHOR)
-        ecs.run_system(cs.sys_align_momentum, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.ALIGN_MOMENTUM)
-        ecs.run_system(cs.sys_align_with, cs.Comp.PRSA, cs.Comp.ALIGN_WITH)
-        ecs.run_system(cs.sys_track_direct, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.TRACK_DIRECT, dt=dt)
-        ecs.run_system(cs.sys_track_propnav, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.TRACK_PROPNAV, dt=dt)
-        ecs.run_system(cs.sys_bounce, cs.Comp.PRSA, cs.Comp.SPRITE, cs.Comp.MOMENTUM, cs.Comp.WORLD)
-
-        # Momentum mutators --------------------------------------------
-        ecs.run_system(cs.sys_friction, cs.Comp.MOMENTUM, cs.Comp.FRICTION, dt=dt)
-        ecs.run_system(cs.sys_gravity, cs.Comp.MOMENTUM, cs.Comp.GRAVITY, dt=dt)
-        ecs.run_system(cs.sys_momentum, cs.Comp.PRSA, cs.Comp.MOMENTUM, dt=dt)
+        ecs.run_domain(ECSDomains.DYNAMICS_MUTATORS)
+        ecs.run_domain(ECSDomains.AIMING)
+        ecs.run_domain(ECSDomains.TRACKING, dt=dt)
+        ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
         ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.MARCH_COOLDOWN)
+        ecs.run_domain(ECSDomains.LIFECYCLE)
 
-        # Lifecycle and reaping ----------------------------------------
-        ecs.run_system(cs.sys_container, cs.Comp.PRSA, cs.Comp.CONTAINER)
-        ecs.run_system(cs.sys_lifetime, cs.Comp.LIFETIME)
-        ecs.run_system(cs.sys_followup, cs.Comp.IS_KILLED, cs.Comp.FOLLOWUP)
-        ecs.run_system(cs.sys_kill_with_parent, cs.Comp.KILL_WITH_PARENT)
-        ecs.run_system(cs.sys_reap, cs.Comp.IS_KILLED)
+    def update(self, dt):
+        super().update(dt)
 
     def draw(self):
         # debug_grid(self.app.renderer, self.grid_playfield)
@@ -225,7 +195,6 @@ class Game(GameState):
         for deg in range(0, 370, 30):
             p1 = glm.rotate(v, glm.radians(deg))
             r.draw_line(prsa.pos + p0, prsa.pos + p1)
-            print(f'{p0=} -> {p1=}')
             p0 = p1
 
         r.draw_color = bkp_color
@@ -236,43 +205,50 @@ class Game(GameState):
 
         self.available_balls = self.max_balls
 
+        self.app.push(Countdown(self.app), StackPermissions.ALL)
         self.state = next(self.walker)
 
     def phase_play(self, dt):
-
         if G.mb[0] and self.fire_cooldown.cold() and self.available_balls > 0:
             self.fire_cooldown.reset()
             self.fire_shot()
 
-        no_mobs = len(ecs.eids_by_cids(cs.Comp.IS_MOB))
+        no_actors = (len(ecs.eids_by_cids(cs.Comp.IS_MOB))
+                     + len(ecs.eids_by_cids(cs.Comp.IS_LOOT)))
 
-        if not self.crond.heap and no_mobs == 0:
+        if not self.crond.heap and no_actors == 0:
             print('Level finished')
-            self.state = next(self.walker)
-            self.app.push(Message(self.app, 'Yeah!'), StackPermissions.DRUPDATE)
+            self.app.push(Message(self.app, 'Yeah!'), StackPermissions.ALL)
 
+            self.state = next(self.walker)
+
+    def phase_switch_level(self, dt):
+        try:
+            self.level_file = next(self.it_levels)
+        except StopIteration:
+            self.app.push(Message(self.app, 'You won!'), StackPermissions.DRUPDATE)
+            self.state = self.walker.send(1)
+        else:
+            self.app.push(Countdown(self.app), StackPermissions.ALL)
             self.state = next(self.walker)
 
     def phase_load_level(self, dt):
         if not self.app.is_stacked(self):
-            try:
-                fname = next(self.it_levels)
-            except StopIteration:
-                self.app.push(Message(self.app, 'You won!'), StackPermissions.DRUPDATE)
-                self.state = self.walker.send(1)
-            else:
-                read_level(fname, self.crond, self.grid_playfield)
-                self.app.push(Countdown(self.app), StackPermissions.DRUPDATE)
-                self.state = next(self.walker)
+            read_level(self.level_file, self.crond, self.grid_playfield)
+            self.state = next(self.walker)
 
     def phase_countdown(self, dt):
+        # Freeze player at start pos during countdown
+        prsa, momentum = ecs.comps_of_eid(Entity.PLAYER, cs.Comp.PRSA,  cs.Comp.MOMENTUM)
+        prsa.pos = vec2(C.PLAYER_INITIAL_POS)
+        momentum.xy = (0, 0)
+
         if not self.app.is_stacked(self):
             self.state = next(self.walker)
 
     def phase_yeah(self, dt):
         if not self.app.is_stacked(self):
             self.state = next(self.walker)
-            self.app.push(Countdown(self.app), StackPermissions.DRUPDATE)
 
     def phase_linger(self, dt):
         if not self.app.is_stacked(self):
