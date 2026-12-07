@@ -28,12 +28,12 @@ def main():
         environ['SDL_VIDEODRIVER'] = 'wayland'
 
     cmdline = argparse.ArgumentParser(description=C.TITLE)
-    cmdline.add_argument('-w', '--window', action='store_true', help='Run in windowed mode')
-    cmdline.add_argument('-g', '--game', action='store_true', help='Launch directly into the game')
     cmdline.add_argument('-L', '--list-labs', action='store_true', help='List of available states')
+    cmdline.add_argument('-g', '--game', action='store_true', help='Launch directly into the game')
     cmdline.add_argument('-l', '--lab', type=str, help='Launch directly into a lab state')
-    cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state')
     cmdline.add_argument('-m', '--mute', action='store_true', help='Disable audio output')
+    cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state')
+    cmdline.add_argument('-w', '--window', action='store_true', help='Run in windowed mode')
     opts = cmdline.parse_args(sys.argv[1:])
 
     if opts.list_labs:
@@ -42,15 +42,13 @@ def main():
                          if mod.stem not in {'__init__', '__pycache__'}]))
         return
 
-    if opts.mute: soundpool.enabled = False
+    soundpool.enabled = C.AUDIO_ENABLE if not opts.mute else opts.mute
 
     # Setup environment ------------------------------------------------
     pygame.init()
 
-    if opts.window:
-        w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True)
-    else:
-        w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True, fullscreen=True)
+    fullscreen = C.FULLSCREEN if not opts.window else opts.window
+    w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True, fullscreen=fullscreen)
 
     app = App(C.TITLE, window=w, resolution=C.SCREEN.size, fps=C.FPS, bgcolor=C.COLORS.background)
 
