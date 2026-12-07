@@ -10,23 +10,26 @@ import pygame
 import tinyecs as ecs
 import tinyecs.compsys as cs
 
+from aenum import extend_enum
 from ddframework.app import GameState, StateExit
 from ddframework.gridlayout import GridLayout, debug_grid
 from ddframework.statemachine import StateMachine
 from glm import vec2
 from pgcooldown import Cooldown, CronD, LerpThing, LTRepeat
 
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
 from tnabxpr.launchers import mk_base_sprite, mk_mob_drop
-from tnabxpr.statetemplate import _StateTemplate
+from tnabxpr.states.statetemplate import _StateTemplate
+from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
+from tnabxpr.utils import nova_update_collision_filter
 
 
 sm = StateMachine()
 sm.add('setup', 'run')
-sm.add('run', None)
+sm.add('run', 'teardown')
 sm.add('teardown', None)
 
 
@@ -54,23 +57,23 @@ class State(_StateTemplate):
             ...
 
     def dispatch_state(self, dt):
-        {'setup': self.update_setup,
-         'run':   self.update_run,
-         'teardown': self.update_teardown}[self.state](dt)
+        {'setup': self.phase_setup,
+         'run':   self.phase_run,
+         'teardown': self.phase_teardown}[self.state](dt)
 
     def run_domains(dt):
         ...
 
-    def update_setup(self, dt):
+    def phase_setup(self, dt):
         ...
 
         self.state = next(self.walker)
 
-    def update_run(self, dt):
+    def phase_run(self, dt):
         ...
         self.state = next(self.walker)
 
-    def update_teardown(self, dt):
+    def phase_teardown(self, dt):
         ...
         self.state = next(self.walker)
 
