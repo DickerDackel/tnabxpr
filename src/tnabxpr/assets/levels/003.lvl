@@ -3,27 +3,27 @@
 #
 # column -Lt -R1,3-999
 
-1 at
+0 at
     0  mobrow   2  2  4 march 3
 0.333  mobrow   6  2  4 march 3
 0.666  mobrow  10  2  4 march 3
 
-1.250 at
+0.250 at
     0  mobrow   2  3  4 march 2.75
 0.333  mobrow   6  3  4 march 2.75
 0.666  mobrow  10  3  4 march 2.75
 
-1.500 at
+0.500 at
     0  mobrow   2  4  4 march 2.5
 0.333  mobrow   6  4  4 march 2.5
 0.666  mobrow  10  4  4 march 2.5
 
-1.750 at
+0.750 at
     0  mobrow   2  5  4 march 2.25
 0.333  mobrow   6  5  4 march 2.25
 0.666  mobrow  10  5  4 march 2.25
 
-2.000 at
+1.000 at
     0  mobrow   2  6  4 march 2.00
 0.333  mobrow   6  6  4 march 2.00
 0.666  mobrow  10  6  4 march 2.00
