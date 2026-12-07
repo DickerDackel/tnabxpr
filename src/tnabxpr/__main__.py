@@ -61,6 +61,7 @@ def main():
     G.keys = pygame.key.get_pressed()
 
     G.space = nova.Space()
+    G.space.gravity = nova.Vector2()
 
     # Slurp assets -----------------------------------------------------
     fname = C.ASSETS / 'tileset_legacy.png'
