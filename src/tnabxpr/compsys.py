@@ -18,11 +18,14 @@ from tinyecs import EntityID
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
+from tnabxpr.utils import draw_circle
+
 
 extend_enum(cs.Comp, 'BLINK_TEXT')
 extend_enum(cs.Comp, 'CATCHABLE')
 extend_enum(cs.Comp, 'DAMAGE')
 extend_enum(cs.Comp, 'HEALTH')
+extend_enum(cs.Comp, 'HITBOX')
 extend_enum(cs.Comp, 'IS_BALL')
 extend_enum(cs.Comp, 'IS_LOOT')
 extend_enum(cs.Comp, 'IS_MOB')
@@ -55,6 +58,19 @@ def sys_draw_blinktext(eid, prsa, blinktext):
     srcrect = blinktext.sprite.texture.get_rect()
     dstrect = srcrect.move_to(center=prsa.pos)
     blinktext.sprite.texture.draw(dstrect=dstrect)
+
+
+def sys_draw_circle(eid, prsa, radius, is_circle, *, renderer, steps=36):
+    """Draw a circle for debugging purposes (mostly).
+
+    :param prsa: The PRSA transform object of the entity
+    :param radius: The radius of the circle
+    :param is_circle: The flag component to trigger this system
+    :param renderer: The SDL2 renderer, must be provided by the caller
+    :param steps: Number of line segments to draw the circle with.
+    """
+
+    draw_circle(renderer, prsa.pos, radius, steps=steps)
 
 
 def sys_bulk_march(entities):
@@ -132,6 +148,7 @@ def sys_prsa_and_momentum_to_nova(eid, prsa, momentum, body, prsa_to_nova):
     """
     body.position = nova.Vector2(*prsa.pos)
     body.linear_velocity = nova.Vector2(*momentum)
+    print('to_nova')
 
 
 def sys_shake(eid, shake, prsa):

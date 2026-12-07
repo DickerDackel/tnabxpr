@@ -26,7 +26,7 @@ import tnabxpr.globals as G
 from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
                               mk_crosshair, mk_loot_drop, mk_mob_drop,
                               mk_player, mk_playfield, mk_shaker)
-from tnabxpr.utils import add_followup, nova_update_collision_filter
+from tnabxpr.utils import add_followup, draw_circle, nova_update_collision_filter
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
 from tnabxpr.states.countdown import Countdown
@@ -143,6 +143,8 @@ class Game(_StateTemplate):
         super().dispatch_event(e)
 
         if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_x:  # FIXME: Debugging
+                raise StateExit(0)
             if e.key == pygame.K_p:
                 pause_all_sounds()
                 self.app.push(Pause(self.app), StackPermissions.DRAW)
@@ -201,6 +203,12 @@ class Game(_StateTemplate):
             p1 = glm.rotate(v, glm.radians(deg))
             r.draw_line(prsa.pos + p0, prsa.pos + p1)
             p0 = p1
+
+        # def draw_hitbox(eid, prsa, hitbox):
+        #     draw_circle(self.app.renderer, prsa.pos, hitbox)
+        #
+        # r.draw_color = 'yellow'
+        # ecs.run_system(draw_hitbox, cs.Comp.PRSA, cs.Comp.HITBOX)
 
         r.draw_color = bkp_color
 
@@ -372,6 +380,9 @@ class Game(_StateTemplate):
 
             ecs.add_component(loot, cs.Comp.IS_KILLED, True)
 
+            return True
+
+        def nop(body_a, body_b):
             return True
 
         body_a = event.body_a
