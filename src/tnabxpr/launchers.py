@@ -203,7 +203,7 @@ def mk_explosion(pos):
 
 
 # sprite is recycled from previous entity
-def mk_mob(pos, sprite, march_delay=0):
+def mk_mob(pos, sprite):
     prsa = cs.PRSA(pos=vec2(pos))
 
     space = G.space
@@ -227,10 +227,6 @@ def mk_mob(pos, sprite, march_delay=0):
 
         mk_explosion(prsa.pos)
 
-    def trigger_marching(eid):
-        cd = Cooldown(C.MOB_MARCH_COOLDOWN, cold=True)
-        ecs.add_component(eid, cs.Comp.MARCH_COOLDOWN, cd)
-
     eid = ecs.create_entity()
     ecs.add_component(eid, cs.Comp.IS_MOB, True)
     ecs.add_component(eid, cs.Comp.SPRITE, sprite)
@@ -239,11 +235,7 @@ def mk_mob(pos, sprite, march_delay=0):
     ecs.add_component(eid, cs.Comp.HEALTH, C.MOB_HEALTH_INITIAL)
     ecs.add_component(eid, cs.Comp.DAMAGE, C.MOB_DAMAGE_INITIAL)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
-
-    if march_delay:
-        ecs.add_component(eid, cs.Comp.TIMER, cs.Timer(Cooldown(march_delay), lambda: trigger_marching(eid)))
-    else:
-        trigger_marching(eid)
+    ecs.add_component(eid, cs.Comp.HITBOX, C.MOB_HITBOX)
 
 
 def mk_mob_impact(pos):
@@ -255,7 +247,7 @@ def mk_mob_impact(pos):
              layer=SpriteLayer.FX_GROUND)
 
 
-def mk_mob_drop(pos, march_delay=0, mob_id=None):
+def mk_mob_drop(pos, mob_id=None):
     DROP_DURATION = 0.5
 
     play_sound(CACHE['audio']['mob-drop'])
@@ -268,7 +260,7 @@ def mk_mob_drop(pos, march_delay=0, mob_id=None):
     def followup(eid):
         prsa, sprite = ecs.comps_of_eid(eid, cs.Comp.PRSA, cs.Comp.SPRITE)
         mk_mob_impact(prsa.pos)
-        mk_mob(prsa.pos, sprite, march_delay)
+        mk_mob(prsa.pos, sprite)
 
     eid = mk_base_sprite('tileset_legacy', mob_id, pos, layer=SpriteLayer.ENEMIES)
     ecs.add_component(eid, cs.Comp.LERP_SCALE, lerp_scale)

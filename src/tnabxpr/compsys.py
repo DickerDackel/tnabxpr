@@ -70,14 +70,11 @@ def sys_bulk_march(entities):
     # Don't play a sound for each individual sprite
     sfx = False
 
-    for eid, prsa, body, march_cooldown in entities:
-        if not march_cooldown.cold(): continue
-
-        march_cooldown.reset()
+    for eid, prsa, body in entities:
         sfx = True
 
-        prsa.pos += (0, C.MOB_MARCH_STEP)
-        body.position = nova.Vector2(*prsa.pos)
+        body.position += nova.Vector2(0, C.MOB_MARCH_STEP)
+        prsa.pos = vec2(*body.position)
 
     if sfx:
         snd = choice(C.MARCHING_SOUNDS)

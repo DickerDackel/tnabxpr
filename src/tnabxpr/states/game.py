@@ -133,6 +133,8 @@ class Game(_StateTemplate):
         mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
         mk_crosshair(G.mp)
 
+        self.cd_march = Cooldown(C.MOB_MARCH_COOLDOWN)
+
     def restart(self, from_state, result):
         unpause_all_sounds()
 
@@ -175,7 +177,9 @@ class Game(_StateTemplate):
         ecs.run_domain(ECSDomains.AIMING)
         ecs.run_domain(ECSDomains.TRACKING, dt=dt)
         ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
-        ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.MARCH_COOLDOWN)
+        if self.cd_march.cold():
+            self.cd_march.reset(wrap=True)
+            ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY)
         ecs.run_domain(ECSDomains.LIFECYCLE)
 
     def update(self, dt):
@@ -235,6 +239,8 @@ class Game(_StateTemplate):
     def phase_load_level(self, dt):
         if not self.app.is_stacked(self):
             read_level(self.level_file, self.crond, self.grid_playfield)
+            self.cd_march.reset()
+
             self.state = next(self.walker)
 
     def phase_countdown(self, dt):
