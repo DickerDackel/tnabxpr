@@ -69,6 +69,7 @@ def setup_nova(space, grid):
         nova_update_collision_filter(body, group=NovaCollisionGroup.OBSTACLES)
         nova_update_collision_filter(body, category=NovaCollisionGroup.OBSTACLES,
                                      mask=(NovaCollisionGroup.BALLS
+                                           | NovaCollisionGroup.ENEMIES
                                            | NovaCollisionGroup.OBSTACLES
                                            | NovaCollisionGroup.PLAYER))
 
@@ -379,6 +380,8 @@ class Game(_StateTemplate):
         cat_b = body_b.collision_filter.category
 
         COLLISON_MAP = {
+            NovaCollisionGroup.ENEMIES:                                      nop,
+            NovaCollisionGroup.ENEMIES   | NovaCollisionGroup.OBSTACLES:     nop,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.ENEMIES:       collide_player_enemy,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.ENEMY_BULLETS: collide_player_enemy_bullets,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.UPGRADES:      collide_player_upgrade,

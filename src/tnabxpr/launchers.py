@@ -207,15 +207,19 @@ def mk_mob(pos, sprite):
     prsa = cs.PRSA(pos=vec2(pos))
 
     space = G.space
-    body = nova.RigidBody(type=nova.RigidBodyType.STATIC,
-                          material=C.ZE_ELASTIC_MATERIAL,
+    material = nova.Material(density=30, restitution=1.0)
+    body = nova.RigidBody(type=nova.RigidBodyType.DYNAMIC,
+                          material=material,
                           position=nova.Vector2(prsa.pos))
-    shape = nova.ShapeFactory.circle(8)
+
+    body.linear_damping_scale = 9000
+    shape = nova.ShapeFactory.circle(C.MOB_HITBOX)
     body.add_shape(shape)
     body.collision_filter.group = NovaCollisionGroup.ENEMIES
     nova_update_collision_filter(body, category=NovaCollisionGroup.ENEMIES,
                                  mask=(NovaCollisionGroup.BALLS
                                        | NovaCollisionGroup.PLAYER
+                                       | NovaCollisionGroup.ENEMIES
                                        | NovaCollisionGroup.OBSTACLES))
     space.add_rigidbody(body)
 
@@ -234,6 +238,7 @@ def mk_mob(pos, sprite):
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
     ecs.add_component(eid, cs.Comp.HEALTH, C.MOB_HEALTH_INITIAL)
     ecs.add_component(eid, cs.Comp.DAMAGE, C.MOB_DAMAGE_INITIAL)
+    ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
     ecs.add_component(eid, cs.Comp.HITBOX, C.MOB_HITBOX)
 
