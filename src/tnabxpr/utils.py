@@ -21,15 +21,20 @@ def add_followup(eid, followup):
         ecs.add_component(eid, cs.Comp.FOLLOWUP, followup)
 
 
-def draw_circle(renderer, pos, radius, steps=36):
-    print(f'{renderer=}  {pos=}  {radius=}  {steps=}')
+def draw_circle(renderer, pos, radius, color='white', steps=36, dashed=False):
     v = p0 = vec2(radius, 0)
     phi = 360 / steps
 
+    bkp_color = renderer.draw_color
+    renderer.draw_color = color
+
     for i in range(steps + 1):
         p1 = glm.rotate(v, glm.radians(i * phi))
-        renderer.draw_line(glm.round(p0 + pos), glm.round(p1 + pos))
+        if dashed and i % 2:
+            renderer.draw_line(glm.round(p0 + pos), glm.round(p1 + pos))
         p0 = p1
+
+    renderer.draw_color = bkp_color
 
 
 def load_spritesheet(fname, renderer, size, offset, colorkey=None):

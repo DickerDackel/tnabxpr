@@ -189,28 +189,13 @@ class Game(_StateTemplate):
         super().update(dt)
 
     def draw(self):
-        # debug_grid(self.app.renderer, self.grid_playfield)
-        ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
-        self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Shots fired: {self.balls_fired}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
-
         r = self.app.renderer
-        bkp_color = r.draw_color
-        r.draw_color = 'grey40'
+        # debug_grid(r, self.grid_playfield)
 
-        prsa = ecs.comp_of_eid(Entity.PLAYER, cs.Comp.PRSA)
-        v = p0 = vec2(C.PLAYER_CATCH_RADIUS, 0)
-        for deg in range(0, 370, 30):
-            p1 = glm.rotate(v, glm.radians(deg))
-            r.draw_line(prsa.pos + p0, prsa.pos + p1)
-            p0 = p1
+        ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
+        ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.CIRCLE, renderer=r)
 
-        # def draw_hitbox(eid, prsa, hitbox):
-        #     draw_circle(self.app.renderer, prsa.pos, hitbox)
-        #
-        # r.draw_color = 'yellow'
-        # ecs.run_system(draw_hitbox, cs.Comp.PRSA, cs.Comp.HITBOX)
-
-        r.draw_color = bkp_color
+        self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Shots fired: {self.balls_fired}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
 
     def phase_setup(self, dt):
         self.slotted_balls = [mk_ball_slot(self.grid_screen(i, 0).center)

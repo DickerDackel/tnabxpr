@@ -28,11 +28,6 @@ from tnabxpr.states.statetemplate import _StateTemplate
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.utils import nova_update_collision_filter
 
-extend_enum(cs.Comp, 'COLOR')
-extend_enum(cs.Comp, 'IS_CIRCLE')
-extend_enum(cs.Comp, 'RADIUS')
-
-
 sm = StateMachine()
 sm.add('setup', 'run')
 sm.add('run', 'teardown')
@@ -77,12 +72,12 @@ def mk_target(pos):
                                        | NovaCollisionGroup.ENEMIES))
     G.space.add_rigidbody(body)
 
+    circle = tcs.Circle(TARGET_RADIUS, color='yellow')
+
     eid = ecs.create_entity()
-    ecs.add_component(eid, cs.Comp.IS_CIRCLE, True)
     ecs.add_component(eid, cs.Comp.IS_MOB, True)
-    ecs.add_component(eid, cs.Comp.COLOR, 'yellow')
     ecs.add_component(eid, cs.Comp.PRSA, prsa)
-    ecs.add_component(eid, cs.Comp.RADIUS, TARGET_RADIUS)
+    ecs.add_component(eid, cs.Comp.CIRCLE, circle)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
@@ -121,16 +116,15 @@ def mk_ball(pos, aim):
     G.space.add_rigidbody(body)
     print(f'{pos=}  {aim=}  {body.position=}  {body.linear_velocity=}')
 
+    circle = tcs.Circle(12, 'cyan')
 
     eid = ecs.create_entity()
-    ecs.add_component(eid, cs.Comp.IS_CIRCLE, True)
     ecs.add_component(eid, cs.Comp.IS_BALL, True)
-    ecs.add_component(eid, cs.Comp.COLOR, 'cyan')
     ecs.add_component(eid, cs.Comp.PRSA, prsa)
-    ecs.add_component(eid, cs.Comp.RADIUS, 12)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
+    ecs.add_component(eid, cs.Comp.CIRCLE, circle)
 
 
 class State(_StateTemplate):
@@ -210,7 +204,7 @@ class State(_StateTemplate):
         bkp_color = r.draw_color
 
         r.draw_color = 'yellow'
-        ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.RADIUS, cs.Comp.IS_CIRCLE, renderer=self.app.renderer, steps=18)
+        ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.CIRCLE, renderer=r)
 
         r.draw_color = 'red'
         r.draw_line((self.ball_pos[0], 0), (self.ball_pos[0], self.app.logical_rect.bottom))

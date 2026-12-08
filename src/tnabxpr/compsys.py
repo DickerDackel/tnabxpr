@@ -23,6 +23,7 @@ from tnabxpr.utils import draw_circle
 
 extend_enum(cs.Comp, 'BLINK_TEXT')
 extend_enum(cs.Comp, 'CATCHABLE')
+extend_enum(cs.Comp, 'CIRCLE')
 extend_enum(cs.Comp, 'DAMAGE')
 extend_enum(cs.Comp, 'HEALTH')
 extend_enum(cs.Comp, 'HITBOX')
@@ -51,6 +52,13 @@ class Shake:
     duration: Cooldown
 
 
+class Circle(NamedTuple):
+    radius: float
+    color: ColorLike
+    steps: int = 36
+    dashed: bool = False
+
+
 def sys_draw_blinktext(eid, prsa, blinktext):
     if blinktext.blink < 0.5:
         return
@@ -60,17 +68,20 @@ def sys_draw_blinktext(eid, prsa, blinktext):
     blinktext.sprite.texture.draw(dstrect=dstrect)
 
 
-def sys_draw_circle(eid, prsa, radius, is_circle, *, renderer, steps=36):
+def sys_draw_circle(eid, prsa, circle, *, renderer):
     """Draw a circle for debugging purposes (mostly).
 
     :param prsa: The PRSA transform object of the entity
-    :param radius: The radius of the circle
-    :param is_circle: The flag component to trigger this system
+    :param circle: A circle configuration object
     :param renderer: The SDL2 renderer, must be provided by the caller
-    :param steps: Number of line segments to draw the circle with.
     """
 
-    draw_circle(renderer, prsa.pos, radius, steps=steps)
+    draw_circle(renderer,
+                prsa.pos,
+                circle.radius,
+                steps=circle.steps,
+                dashed=circle.dashed,
+                color=circle.color)
 
 
 def sys_bulk_march(entities):
