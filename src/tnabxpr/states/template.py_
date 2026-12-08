@@ -1,11 +1,15 @@
 """This is a template, not a class to inherit from!
 
-Use a copy of it for your state.
+Use a copy of it for your state.  Note that all the empty functions calling
+super, can also just be removed.  They're in here as documentation for what is
+available.
+
 """
 
 from functools import partial
 from random import random
 
+import glm
 import pygame
 import tinyecs as ecs
 import tinyecs.compsys as cs
@@ -61,7 +65,8 @@ class State(_StateTemplate):
          'run':   self.phase_run,
          'teardown': self.phase_teardown}[self.state](dt)
 
-    def run_domains(dt):
+    def run_domains(self, dt):
+        super().run_domains(dt)
         ...
 
     def phase_setup(self, dt):

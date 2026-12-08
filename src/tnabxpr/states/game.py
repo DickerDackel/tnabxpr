@@ -23,9 +23,9 @@ import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
-from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
-                              mk_crosshair, mk_loot_drop, mk_mob_drop,
-                              mk_player, mk_playfield, mk_shaker)
+from tnabxpr.launchers import (mk_aim, mk_ball, mk_ball_slot, mk_cardstack,
+                               mk_crosshair, mk_loot_drop, mk_mob_drop,
+                               mk_player, mk_playfield, mk_shaker)
 from tnabxpr.utils import add_followup, draw_circle, nova_update_collision_filter
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
@@ -131,8 +131,9 @@ class Game(_StateTemplate):
 
         mk_playfield(self.grid_playfield)
         mk_cardstack(self.grid_screen(30, 18).center)
-        mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
         mk_crosshair(G.mp)
+        mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
+        mk_aim(Entity.PLAYER, Entity.CROSSHAIR, eid=Entity.AIM)
 
         self.cd_march = Cooldown(C.MOB_MARCH_COOLDOWN)
 
@@ -175,9 +176,10 @@ class Game(_StateTemplate):
         ecs.run_domain(ECSDomains.GLOBAL, mouse=G.mp)
         if not self.app.is_stacked(self):
             ecs.run_domain(ECSDomains.TIME_BASED)
-        ecs.run_system(zcs.sys_catch_ball, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL, player=Entity.PLAYER)
+        ecs.run_system(tcs.sys_catch_ball, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL, player=Entity.PLAYER)
         ecs.run_domain(ECSDomains.DYNAMICS_MUTATORS)
         ecs.run_domain(ECSDomains.AIMING)
+        ecs.run_system(tcs.sys_orbit_aim, cs.Comp.PRSA, cs.Comp.ORBIT_AIM)
         ecs.run_domain(ECSDomains.TRACKING, dt=dt)
         ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
         if self.cd_march.cold():

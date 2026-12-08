@@ -18,9 +18,10 @@ class ECSDomains(StrEnum):
 
 
 class Entity(StrEnum):
-    PLAYER = auto()
+    AIM = auto()
     CARDSTACK = auto()
     CROSSHAIR = auto()
+    PLAYER = auto()
 
 
 class SpriteLayer(IntEnum):

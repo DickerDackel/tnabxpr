@@ -28,6 +28,7 @@ STATE_SWITCH_COOLDOWN = 7.5
 PLAYER_SPEED = 100
 PLAYER_INITIAL_POS = (SCREEN.centerx, 3 * (SCREEN.height / 4))
 PLAYER_CATCH_RADIUS = 48
+PLAYER_AIM_RADIUS = 50
 
 DEFAULT_SHOOT_COOLDOWN = 0.25
 BALL_NO_INITIAL = 3
@@ -145,3 +146,7 @@ MARCHING_SOUNDS = [
     'marching-025', 'marching-026', 'marching-027', 'marching-028', 'marching-029', 'marching-030',
 ]
 
+AIM_CURSORS = {
+    'full': ['663', '664', '665', '666'],
+    'open': ['695', '696', '697', '698']
+}

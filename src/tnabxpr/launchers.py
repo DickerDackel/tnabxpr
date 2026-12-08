@@ -41,6 +41,14 @@ def mk_base_sprite(spritesheet, name, pos, *, eid=None, **kwargs):
     return eid
 
 
+def mk_aim(parent, target, eid=None):
+    pos = vec2(-100, -100)
+    orbit = tcs.OrbitAim(anchor=Entity.PLAYER, target=Entity.CROSSHAIR, radius=C.PLAYER_AIM_RADIUS)
+
+    eid = mk_base_sprite('tileset_legacy', C.AIM_CURSORS['full'][1], pos, layer=SpriteLayer.HUD, eid=Entity.AIM)
+    ecs.add_component(eid, cs.Comp.ORBIT_AIM, orbit)
+
+
 def mk_ball(pos, momentum, eid=None) -> ecs.EntityID:
     space = G.space
     body = nova.RigidBody(type=nova.RigidBodyType.DYNAMIC,
@@ -186,7 +194,7 @@ def mk_loot_drop(pos, target, amount):
 
 
 def mk_crosshair(pos) -> ecs.EntityID:
-    eid = mk_base_sprite('tileset_legacy', C.CURSORS_1BIT[1], pos, layer=SpriteLayer.HUD)
+    eid = mk_base_sprite('tileset_legacy', C.CURSORS_1BIT[1], pos, layer=SpriteLayer.HUD, eid=Entity.CROSSHAIR)
     ecs.add_component(eid, cs.Comp.WANTS_MOUSE, True)
 
     return eid
@@ -276,9 +284,11 @@ def mk_mob_drop(pos, mob_id=None):
 
 
 def mk_player(pos, grid) -> ecs.EntityID:
-    eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos,
-                          eid=Entity.PLAYER, layer=SpriteLayer.PLAYER)
+    circle = tcs.Circle(C.PLAYER_AIM_RADIUS, 'grey40', dashed=True)
+
+    eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, eid=Entity.PLAYER, layer=SpriteLayer.PLAYER)
     ecs.add_component(eid, cs.Comp.WORLD, grid)
+    ecs.add_component(eid, cs.Comp.CIRCLE, circle)
 
     return eid
 

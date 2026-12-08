@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pprint import pprint
 from random import choice, random
+from typing import NamedTuple
 
 import glm
 import nova
@@ -13,7 +14,9 @@ from ddframework.cache import cache as CACHE
 from ddframework.soundpool import play_sound
 from glm import vec2
 from pgcooldown import Cooldown, LerpThing
+from pygame.typing import ColorLike
 from tinyecs import EntityID
+from tinyecs.compsys.dynamics import _angle_of
 
 import tnabxpr.config as C
 import tnabxpr.globals as G
@@ -33,6 +36,7 @@ extend_enum(cs.Comp, 'IS_MOB')
 extend_enum(cs.Comp, 'IS_SQUADRON')
 extend_enum(cs.Comp, 'MARCH_COOLDOWN')
 extend_enum(cs.Comp, 'NOVA_BODY')
+extend_enum(cs.Comp, 'ORBIT_AIM')
 extend_enum(cs.Comp, 'PRSA_FROM_NOVA')
 extend_enum(cs.Comp, 'PRSA_TO_NOVA')
 extend_enum(cs.Comp, 'POINTS')
@@ -45,8 +49,13 @@ class BlinkText:
     blink: LerpThing
 
 
-@dataclass
-class Shake:
+class OrbitAim(NamedTuple):
+    anchor: str
+    target: str
+    radius: float
+
+
+class Shake(NamedTuple):
     anchor: vec2
     distance: float
     duration: Cooldown
@@ -135,6 +144,17 @@ def sys_catch_ball(eid, prsa, body, is_ball, *, player):
         track = cs.TrackPropNav(player, allowed_angle=720, splash_radius=16)
         ecs.add_component(eid, cs.Comp.TRACK_PROPNAV, track)
         ecs.add_component(eid, cs.Comp.MOMENTUM, momentum)
+
+
+def sys_orbit_aim(eid, prsa, orbit_aim):
+    pprsa = ecs.comp_of_eid(orbit_aim.anchor, cs.Comp.PRSA)
+    tprsa = ecs.comp_of_eid(orbit_aim.target, cs.Comp.PRSA)
+
+    delta = tprsa.pos - pprsa.pos
+
+    direction = glm.normalize(delta) if delta else vec2(1, 0)
+    prsa.pos = pprsa.pos + direction * orbit_aim.radius
+    prsa.rotation = _angle_of(delta)
 
 
 def sys_prsa_from_nova(eid, prsa, body, prsa_from_nova):

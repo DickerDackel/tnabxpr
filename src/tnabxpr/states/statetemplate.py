@@ -61,7 +61,7 @@ class _StateTemplate(GameState):
 
         # Aiming -------------------------------------------------------
         ecs.add_system(cs.sys_anchor, cs.Comp.PRSA, cs.Comp.ANCHOR)
-        ecs.add_system(cs.sys_aim_at, cs.Comp.PRSA, cs.Comp.ANCHOR)
+        ecs.add_system(cs.sys_aim_at, cs.Comp.PRSA, cs.Comp.AIM_AT)
         ecs.add_system(cs.sys_align_momentum, cs.Comp.PRSA, cs.Comp.MOMENTUM, cs.Comp.ALIGN_MOMENTUM)
         ecs.add_system(cs.sys_align_with, cs.Comp.PRSA, cs.Comp.ALIGN_WITH)
         ecs.add_system(cs.sys_bounce, cs.Comp.PRSA, cs.Comp.SPRITE, cs.Comp.MOMENTUM, cs.Comp.WORLD)

@@ -47,7 +47,7 @@ def main():
     # Setup environment ------------------------------------------------
     pygame.init()
 
-    fullscreen = C.FULLSCREEN if not opts.window else opts.window
+    fullscreen = C.FULLSCREEN if not opts.window else False
     w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True, fullscreen=fullscreen)
 
     app = App(C.TITLE, window=w, resolution=C.SCREEN.size, fps=C.FPS, bgcolor=C.COLORS.background)
