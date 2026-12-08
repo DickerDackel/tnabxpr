@@ -82,7 +82,6 @@ class State(_StateTemplate):
 
         eid = mk_base_sprite('tileset_legacy', '696', vec2(-100, -100), eid='cursor')
         ecs.add_component(eid, cs.Comp.ORBIT_AIM, tcs.OrbitAim(anchor='player', target='mouse', radius=C.PLAYER_AIM_RADIUS))
-        ecs.add_component(eid, cs.Comp.AIM_AT, 'mouse')
 
         self.state = next(self.walker)
 
