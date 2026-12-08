@@ -10,7 +10,7 @@ from ddframework.gridlayout import GridLayout, debug_grid
 from ddframework.statemachine import StateMachine
 from pgcooldown import Cooldown, CronD
 
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
@@ -127,7 +127,7 @@ class State(GameState):
         ecs.run_system(cs.sys_friction, cs.Comp.MOMENTUM, cs.Comp.FRICTION, dt=dt)
         ecs.run_system(cs.sys_gravity, cs.Comp.MOMENTUM, cs.Comp.GRAVITY, dt=dt)
         ecs.run_system(cs.sys_momentum, cs.Comp.PRSA, cs.Comp.MOMENTUM, dt=dt)
-        ecs.run_system(zcs.sys_march, cs.Comp.PRSA, cs.Comp.MARCH_COOLDOWN)
+        ecs.run_system(tcs.sys_march, cs.Comp.PRSA, cs.Comp.MARCH_COOLDOWN)
 
         # Lifecycle and reaping ----------------------------------------
         ecs.run_system(cs.sys_container, cs.Comp.PRSA, cs.Comp.CONTAINER)
