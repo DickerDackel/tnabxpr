@@ -15,7 +15,7 @@ from rpeasings import easings
 
 import tnabxpr.config as C
 import tnabxpr.globals as G
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 
 from tnabxpr.launchers import mk_base_sprite, mk_text_label
 from tnabxpr.states.basestate import _BaseState

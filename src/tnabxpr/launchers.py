@@ -15,7 +15,7 @@ from glm import vec2
 from pgcooldown import Cooldown, LerpThing, LTRepeat
 from rpeasings import easings
 
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
@@ -303,6 +303,6 @@ def mk_playfield(grid):
 
 def mk_shaker(eid):
     prsa = ecs.comp_of_eid(eid, cs.Comp.PRSA)
-    shake = zcs.Shake(anchor=prsa.pos, distance=0.75, duration=Cooldown(0.5))
+    shake = tcs.Shake(anchor=prsa.pos, distance=0.75, duration=Cooldown(0.5))
 
     ecs.add_component(eid, cs.Comp.SHAKE, shake)

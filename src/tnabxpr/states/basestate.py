@@ -13,7 +13,7 @@ from rpeasings import easings
 
 import tnabxpr.config as C
 import tnabxpr.globals as G
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 
 from tnabxpr.launchers import mk_base_sprite, mk_blinking_text
 from tnabxpr.states.statetemplate import _StateTemplate

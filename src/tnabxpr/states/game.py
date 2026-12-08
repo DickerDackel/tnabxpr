@@ -19,7 +19,7 @@ from ddframework.cache import cache as CACHE
 from glm import vec2
 from pgcooldown import Cooldown, CronD
 
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
@@ -182,7 +182,7 @@ class Game(_StateTemplate):
         ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
         if self.cd_march.cold():
             self.cd_march.reset(wrap=True)
-            ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY)
+            ecs.run_bulk_system(tcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY)
         ecs.run_domain(ECSDomains.LIFECYCLE)
 
     def update(self, dt):

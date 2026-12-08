@@ -12,7 +12,7 @@ from ddframework.cache import cache as CACHE
 from pgcooldown import Cooldown, CronD, LerpThing
 
 import tnabxpr.config as C
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 
 from tnabxpr.states.basestate import _BaseState
 

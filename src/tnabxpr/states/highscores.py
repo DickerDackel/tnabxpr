@@ -11,7 +11,7 @@ from glm import vec2
 from pgcooldown import Cooldown, LerpThing
 
 import tnabxpr.config as C
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 
 from tnabxpr.highscoretable import highscoretable
 from tnabxpr.launchers import mk_text_label

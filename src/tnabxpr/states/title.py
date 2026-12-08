@@ -14,7 +14,7 @@ from glm import vec2
 from pgcooldown import Cooldown, LerpThing
 
 import tnabxpr.config as C
-import tnabxpr.compsys as zcs
+import tnabxpr.compsys as tcs
 import tnabxpr.globals as G
 
 from tnabxpr.launchers import mk_ball, mk_blast, mk_explosion, mk_text_label
