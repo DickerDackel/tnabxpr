@@ -26,7 +26,7 @@ import tnabxpr.globals as G
 from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
                               mk_crosshair, mk_loot_drop, mk_mob_drop,
                               mk_player, mk_playfield, mk_shaker)
-from tnabxpr.utils import add_followup, nova_update_collision_filter
+from tnabxpr.utils import add_followup, draw_circle, nova_update_collision_filter
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
 from tnabxpr.states.countdown import Countdown
@@ -69,6 +69,7 @@ def setup_nova(space, grid):
         nova_update_collision_filter(body, group=NovaCollisionGroup.OBSTACLES)
         nova_update_collision_filter(body, category=NovaCollisionGroup.OBSTACLES,
                                      mask=(NovaCollisionGroup.BALLS
+                                           | NovaCollisionGroup.ENEMIES
                                            | NovaCollisionGroup.OBSTACLES
                                            | NovaCollisionGroup.PLAYER))
 
@@ -133,6 +134,8 @@ class Game(_StateTemplate):
         mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
         mk_crosshair(G.mp)
 
+        self.cd_march = Cooldown(C.MOB_MARCH_COOLDOWN)
+
     def restart(self, from_state, result):
         unpause_all_sounds()
 
@@ -140,6 +143,8 @@ class Game(_StateTemplate):
         super().dispatch_event(e)
 
         if e.type == pygame.KEYDOWN:
+            if e.key == pygame.K_x:  # FIXME: Debugging
+                raise StateExit(0)
             if e.key == pygame.K_p:
                 pause_all_sounds()
                 self.app.push(Pause(self.app), StackPermissions.DRAW)
@@ -175,7 +180,9 @@ class Game(_StateTemplate):
         ecs.run_domain(ECSDomains.AIMING)
         ecs.run_domain(ECSDomains.TRACKING, dt=dt)
         ecs.run_domain(ECSDomains.MOMENTUM_MUTATORS, dt=dt)
-        ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.MARCH_COOLDOWN)
+        if self.cd_march.cold():
+            self.cd_march.reset(wrap=True)
+            ecs.run_bulk_system(zcs.sys_bulk_march, cs.Comp.PRSA, cs.Comp.NOVA_BODY)
         ecs.run_domain(ECSDomains.LIFECYCLE)
 
     def update(self, dt):
@@ -196,6 +203,12 @@ class Game(_StateTemplate):
             p1 = glm.rotate(v, glm.radians(deg))
             r.draw_line(prsa.pos + p0, prsa.pos + p1)
             p0 = p1
+
+        # def draw_hitbox(eid, prsa, hitbox):
+        #     draw_circle(self.app.renderer, prsa.pos, hitbox)
+        #
+        # r.draw_color = 'yellow'
+        # ecs.run_system(draw_hitbox, cs.Comp.PRSA, cs.Comp.HITBOX)
 
         r.draw_color = bkp_color
 
@@ -235,6 +248,8 @@ class Game(_StateTemplate):
     def phase_load_level(self, dt):
         if not self.app.is_stacked(self):
             read_level(self.level_file, self.crond, self.grid_playfield)
+            self.cd_march.reset()
+
             self.state = next(self.walker)
 
     def phase_countdown(self, dt):
@@ -367,12 +382,17 @@ class Game(_StateTemplate):
 
             return True
 
+        def nop(body_a, body_b):
+            return True
+
         body_a = event.body_a
         body_b = event.body_b
         cat_a = body_a.collision_filter.category
         cat_b = body_b.collision_filter.category
 
         COLLISON_MAP = {
+            NovaCollisionGroup.ENEMIES:                                      nop,
+            NovaCollisionGroup.ENEMIES   | NovaCollisionGroup.OBSTACLES:     nop,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.ENEMIES:       collide_player_enemy,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.ENEMY_BULLETS: collide_player_enemy_bullets,
             NovaCollisionGroup.PLAYER    | NovaCollisionGroup.UPGRADES:      collide_player_upgrade,

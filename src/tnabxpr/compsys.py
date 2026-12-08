@@ -18,11 +18,14 @@ from tinyecs import EntityID
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
+from tnabxpr.utils import draw_circle
+
 
 extend_enum(cs.Comp, 'BLINK_TEXT')
 extend_enum(cs.Comp, 'CATCHABLE')
 extend_enum(cs.Comp, 'DAMAGE')
 extend_enum(cs.Comp, 'HEALTH')
+extend_enum(cs.Comp, 'HITBOX')
 extend_enum(cs.Comp, 'IS_BALL')
 extend_enum(cs.Comp, 'IS_LOOT')
 extend_enum(cs.Comp, 'IS_MOB')
@@ -57,6 +60,19 @@ def sys_draw_blinktext(eid, prsa, blinktext):
     blinktext.sprite.texture.draw(dstrect=dstrect)
 
 
+def sys_draw_circle(eid, prsa, radius, is_circle, *, renderer, steps=36):
+    """Draw a circle for debugging purposes (mostly).
+
+    :param prsa: The PRSA transform object of the entity
+    :param radius: The radius of the circle
+    :param is_circle: The flag component to trigger this system
+    :param renderer: The SDL2 renderer, must be provided by the caller
+    :param steps: Number of line segments to draw the circle with.
+    """
+
+    draw_circle(renderer, prsa.pos, radius, steps=steps)
+
+
 def sys_bulk_march(entities):
     """Make all the mobs take a step.
 
@@ -70,14 +86,11 @@ def sys_bulk_march(entities):
     # Don't play a sound for each individual sprite
     sfx = False
 
-    for eid, prsa, body, march_cooldown in entities:
-        if not march_cooldown.cold(): continue
-
-        march_cooldown.reset()
+    for eid, prsa, body in entities:
         sfx = True
 
-        prsa.pos += (0, C.MOB_MARCH_STEP)
-        body.position = nova.Vector2(*prsa.pos)
+        body.position += nova.Vector2(0, C.MOB_MARCH_STEP)
+        prsa.pos = vec2(*body.position)
 
     if sfx:
         snd = choice(C.MARCHING_SOUNDS)
@@ -135,6 +148,7 @@ def sys_prsa_and_momentum_to_nova(eid, prsa, momentum, body, prsa_to_nova):
     """
     body.position = nova.Vector2(*prsa.pos)
     body.linear_velocity = nova.Vector2(*momentum)
+    print('to_nova')
 
 
 def sys_shake(eid, shake, prsa):

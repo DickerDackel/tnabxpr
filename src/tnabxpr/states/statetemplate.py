@@ -102,7 +102,9 @@ class _StateTemplate(GameState):
         if e.type == pygame.QUIT:
             raise StateExit(-1)
         elif e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_ESCAPE or pygame.K_q and e.mod & pygame.KMOD_CTRL:
+            if e.key == pygame.K_ESCAPE:
+                raise StateExit(0)
+            elif pygame.K_q and e.mod & pygame.KMOD_CTRL:
                 raise StateExit(-1)
         elif e.type == pygame.MOUSEBUTTONDOWN:
             ...
@@ -112,7 +114,6 @@ class _StateTemplate(GameState):
         G.mp = self.app.renderer.coordinates_from_window(pygame.mouse.get_pos())
         G.mb = pygame.mouse.get_pressed()
         G.keys = pygame.key.get_pressed()
-        print(G.mp)
 
     def dispatch_state(self, dt):
         ...

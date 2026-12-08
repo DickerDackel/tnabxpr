@@ -6,6 +6,8 @@ import pygame._sdl2.video as sdl2
 import tinyecs as ecs
 import tinyecs.compsys as cs
 
+from glm import vec2
+
 import tnabxpr.config as C
 
 
@@ -17,6 +19,17 @@ def add_followup(eid, followup):
         ecs.update_component(eid, cs.Comp.FOLLOWUP, f)
     else:
         ecs.add_component(eid, cs.Comp.FOLLOWUP, followup)
+
+
+def draw_circle(renderer, pos, radius, steps=36):
+    print(f'{renderer=}  {pos=}  {radius=}  {steps=}')
+    v = p0 = vec2(radius, 0)
+    phi = 360 / steps
+
+    for i in range(steps + 1):
+        p1 = glm.rotate(v, glm.radians(i * phi))
+        renderer.draw_line(glm.round(p0 + pos), glm.round(p1 + pos))
+        p0 = p1
 
 
 def load_spritesheet(fname, renderer, size, offset, colorkey=None):

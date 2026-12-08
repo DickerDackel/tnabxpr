@@ -33,7 +33,7 @@ def read_level(fname: str | Path, crond: CronD, playfield: GridLayout):
                 march_delay = float(march_delay) - dt
 
                 def callback(pos, march_delay):
-                    mk_mob_drop(pos, march_delay=march_delay)
+                    mk_mob_drop(pos)
 
                 for i in range(w):
                     pos = playfield(x + i, y).center
