@@ -109,9 +109,9 @@ def mk_blast(pos,
         ecs.add_component(eid, cs.Comp.LERP_POSITION, lerp_pos)
 
 
-def mk_text_label(txt, pos, font, color, renderer, eid=None):
+def mk_text_label(txt, pos, font, color, renderer, layer=0, eid=None):
     prsa = cs.PRSA(pos=pos)
-    sprite = sprite_from_text(txt, font, color, renderer)
+    sprite = sprite_from_text(txt, font, color, renderer, layer=layer)
 
     eid = ecs.create_entity(eid)
     ecs.add_component(eid, cs.Comp.PRSA, prsa)
@@ -276,7 +276,7 @@ def mk_mob_drop(pos, mob_id=None):
 def mk_player(pos, grid) -> ecs.EntityID:
     circle = tcs.Circle(C.PLAYER_AIM_RADIUS, 'grey40', dashed=True)
 
-    eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, eid=Entity.PLAYER, layer=SpriteLayer.PLAYER)
+    eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, layer=SpriteLayer.PLAYER, eid=Entity.PLAYER)
     ecs.add_component(eid, cs.Comp.WORLD, grid)
     ecs.add_component(eid, cs.Comp.CIRCLE, circle)
 

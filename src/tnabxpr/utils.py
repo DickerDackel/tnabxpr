@@ -94,9 +94,9 @@ def random_vector(min_speed, max_speed):
     return glm.rotate(v, angle)
 
 
-def sprite_from_text(txt, font, color, renderer, eid=None):
+def sprite_from_text(txt, font, color, renderer, layer=0, eid=None):
     label = font.render(txt, False, color)
     texture = sdl2.Texture.from_surface(renderer, label)
     srcrect = label.get_rect()
 
-    return cs.TSprite(texture, srcrect)
+    return cs.TSprite(texture, srcrect, layer=layer)
