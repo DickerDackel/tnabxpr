@@ -117,8 +117,6 @@ class Game(_StateTemplate):
 
     def reset(self, *args, **kwargs):
         super().reset()
-        # ecs.reset()
-        # self.crond.heap = []
         setup_nova(G.space, self.grid_playfield)
 
         G.space.set_contact_callback(self.collision, nova.ContactEventType.ADDED)
@@ -161,6 +159,9 @@ class Game(_StateTemplate):
         ecs.update_component(Entity.PLAYER, cs.Comp.MOMENTUM, v * C.PLAYER_SPEED)
 
     def dispatch_state(self, dt):
+        if self.app.is_stacked(self):
+            return
+
         # ecs.healthcheck()
 
         state_fn = {Phases.SETUP:        self.phase_setup,

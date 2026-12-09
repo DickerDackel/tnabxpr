@@ -30,6 +30,3 @@ class Message(GameState):
     def update(self, dt):
         if self.cooldown.cold():
             raise StateExit(0)
-
-    def draw(self):
-        self.texture.draw(dstrect=self.rect)

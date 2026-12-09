@@ -138,9 +138,7 @@ class _StateTemplate(GameState):
         self.run_domains(dt)
 
     def draw(self):
-        # debug_grid(self.app.renderer, self.layout)
-
         ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
 
         # This is **slow**, only enable if relevant
-        # self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
+        self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
