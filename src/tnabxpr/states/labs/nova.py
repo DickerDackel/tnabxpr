@@ -24,6 +24,7 @@ import tnabxpr.config as C
 import tnabxpr.globals as G
 
 from tnabxpr.launchers import mk_base_sprite, mk_mob_drop
+from tnabxpr.novahelpers import remove_entity_from_nova
 from tnabxpr.states.statetemplate import _StateTemplate
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.utils import nova_update_collision_filter
@@ -46,14 +47,6 @@ def nova_update_collision_filter(body, enabled=None, group=None, category=None, 
     if category is not None: cf.category = category
     if mask     is not None: cf.mask     = mask
     body.collision_filter = cf
-
-
-def cleanup_nova(eid):
-    if not ecs.eid_has(eid, cs.Comp.NOVA_BODY): return
-
-    body = ecs.comp_of_eid(eid, cs.Comp.NOVA_BODY)
-    ecs.remove_component(eid, cs.Comp.NOVA_BODY)
-    G.space.remove_rigidbody(body)
 
 
 def mk_target(pos):
@@ -80,7 +73,7 @@ def mk_target(pos):
     ecs.add_component(eid, cs.Comp.CIRCLE, circle)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
-    ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
+    ecs.add_component(eid, cs.Comp.FOLLOWUP, remove_entity_from_nova)
 
 
 def mk_targets(center, width, height):
@@ -123,7 +116,7 @@ def mk_ball(pos, aim):
     ecs.add_component(eid, cs.Comp.PRSA, prsa)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
     ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
-    ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
+    ecs.add_component(eid, cs.Comp.FOLLOWUP, remove_entity_from_nova)
     ecs.add_component(eid, cs.Comp.CIRCLE, circle)
 
 
@@ -191,15 +184,9 @@ class State(_StateTemplate):
         self.state = next(self.walker)
 
     def draw(self):
-        r = self.app.renderer
-        debug_grid(r, self.layout)
-
         super().draw()
 
-        def sys_dump(eid, prsa, body, is_ball):
-            print(f'Current: {prsa.pos=}  {body.position=}')
-
-        ecs.run_system(sys_dump, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL)
+        r = self.app.renderer
 
         bkp_color = r.draw_color
 
@@ -221,6 +208,3 @@ class State(_StateTemplate):
         self.app.renderer.draw_line(self.ball_pos, G.mp)
 
         r.draw_color = bkp_color
-
-        # This is **slow**, only enable if relevant
-        self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'

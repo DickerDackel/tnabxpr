@@ -97,9 +97,4 @@ class State(_StateTemplate):
         super().update(dt)
 
     def draw(self):
-        debug_grid(self.app.renderer, self.layout)
-
         super().draw()
-
-        # This is **slow**, only enable if relevant
-        self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
