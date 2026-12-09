@@ -19,6 +19,7 @@ import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
+from tnabxpr.novahelpers import remove_entity_from_nova
 from tnabxpr.utils import nova_update_collision_filter, random_vector, sprite_from_text
 
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
@@ -62,19 +63,11 @@ def mk_ball(pos, momentum, eid=None) -> ecs.EntityID:
                                        | NovaCollisionGroup.OBSTACLES))
     space.add_rigidbody(body)
 
-    # Make sure when the entity is killed, the component is removed from nova.
-    def cleanup_nova(eid):
-        if not ecs.eid_has(eid, cs.Comp.NOVA_BODY): return
-
-        body = ecs.comp_of_eid(eid, cs.Comp.NOVA_BODY)
-        ecs.remove_component(eid, cs.Comp.NOVA_BODY)
-        G.space.remove_rigidbody(body)
-
     lifetime = Cooldown(5)
 
     eid = mk_base_sprite('tileset_legacy', C.BALLS_1BIT[0], pos, eid=eid, layer=SpriteLayer.BULLETS, scale=0.5)
     ecs.add_component(eid, cs.Comp.IS_BALL, True)
-    ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
+    ecs.add_component(eid, cs.Comp.FOLLOWUP, remove_entity_from_nova)
     ecs.add_component(eid, cs.Comp.HEALTH, C.BALL_HEALTH_INITIAL)
     ecs.add_component(eid, cs.Comp.DAMAGE, C.BALL_DAMAGE_INITIAL)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
@@ -231,11 +224,8 @@ def mk_mob(pos, sprite):
                                        | NovaCollisionGroup.OBSTACLES))
     space.add_rigidbody(body)
 
-    def cleanup_nova(eid):
-        prsa, body = ecs.comps_of_eid(eid, cs.Comp.PRSA, cs.Comp.NOVA_BODY)
-
-        ecs.remove_component(eid, cs.Comp.NOVA_BODY)
-        G.space.remove_rigidbody(body)
+    def add_explosion(eid):
+        prsa = ecs.comp_of_eid(eid, cs.Comp.PRSA)
 
         mk_explosion(prsa.pos)
 
@@ -247,7 +237,7 @@ def mk_mob(pos, sprite):
     ecs.add_component(eid, cs.Comp.HEALTH, C.MOB_HEALTH_INITIAL)
     ecs.add_component(eid, cs.Comp.DAMAGE, C.MOB_DAMAGE_INITIAL)
     ecs.add_component(eid, cs.Comp.PRSA_FROM_NOVA, True)
-    ecs.add_component(eid, cs.Comp.FOLLOWUP, cleanup_nova)
+    ecs.add_component(eid, cs.Comp.FOLLOWUP, (remove_entity_from_nova, add_explosion))
     ecs.add_component(eid, cs.Comp.HITBOX, C.MOB_HITBOX)
 
 
