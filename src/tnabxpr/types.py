@@ -21,6 +21,7 @@ class Entity(StrEnum):
     AIM = auto()
     CARDSTACK = auto()
     CROSSHAIR = auto()
+    PAUSE = auto()
     PLAYER = auto()
 
 
