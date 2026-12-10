@@ -25,8 +25,10 @@ import tnabxpr.globals as G
 
 from tnabxpr.launchers import (mk_aim, mk_ball, mk_ball_slot, mk_cardstack,
                                mk_crosshair, mk_loot_drop, mk_mob_drop,
-                               mk_player, mk_playfield, mk_shaker)
-from tnabxpr.utils import add_followup, draw_circle, nova_update_collision_filter
+                               mk_passthrough_ball, mk_player, mk_playfield,
+                               mk_shaker)
+from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova
+from tnabxpr.utils import add_followup, draw_circle
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
 from tnabxpr.states.countdown import Countdown
@@ -120,7 +122,7 @@ class Game(_StateTemplate):
         setup_nova(G.space, self.grid_playfield)
 
         G.space.set_contact_callback(self.collision, nova.ContactEventType.ADDED)
-        # G.space.set_contact_callback(passthrough, nova.ContactEventType.ADDED)
+        G.space.set_solver_callback(self.passthrough, nova.SolverEventType.PRESOLVE)
 
         self.walker = sm.walker()
         self.state = next(self.walker)
@@ -275,7 +277,10 @@ class Game(_StateTemplate):
             self.available_balls += 1
 
         self.balls_fired += 1
-        eid = mk_ball(player_prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
+        if choice((0, 1)):
+            eid = mk_passthrough_ball(player_prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
+        else:
+            eid = mk_ball(player_prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
         add_followup(eid, cleanup_ballcount)
 
     def collision(self, space, event, user_arg):
@@ -372,8 +377,8 @@ class Game(_StateTemplate):
 
         body_a = event.body_a
         body_b = event.body_b
-        cat_a = body_a.collision_filter.category
-        cat_b = body_b.collision_filter.category
+        cat_a = body_a.collision_filter.category & ~NovaCollisionGroup.PASSTHROUGH
+        cat_b = body_b.collision_filter.category & ~NovaCollisionGroup.PASSTHROUGH
 
         COLLISON_MAP = {
             NovaCollisionGroup.ENEMIES:                                      nop,
@@ -386,3 +391,18 @@ class Game(_StateTemplate):
             NovaCollisionGroup.CARDSTACK | NovaCollisionGroup.LOOT:          collide_cardstack_loot,
         }
         return COLLISON_MAP[cat_a | cat_b](body_a, body_b)
+
+    def passthrough(self, space, pcp, user_arg):
+        body_a = pcp.body_a
+        body_b = pcp.body_b
+        cat_a = body_a.collision_filter.category
+        cat_b = body_b.collision_filter.category
+
+        wanted = NovaCollisionGroup.BALLS | NovaCollisionGroup.ENEMIES
+        have = cat_a | cat_b
+        if wanted & have != wanted:
+            return True
+        if not (cat_a | cat_b) & NovaCollisionGroup.PASSTHROUGH:
+            return True
+
+        return False

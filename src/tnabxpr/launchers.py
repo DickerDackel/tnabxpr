@@ -50,7 +50,7 @@ def mk_aim(parent, target, eid=None):
     ecs.add_component(eid, cs.Comp.ORBIT_AIM, orbit)
 
 
-def mk_ball(pos, momentum, eid=None) -> ecs.EntityID:
+def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=None) -> ecs.EntityID:
     space = G.space
     body = nova.RigidBody(type=nova.RigidBodyType.DYNAMIC,
                           material=C.ZE_ELASTIC_MATERIAL,
@@ -58,14 +58,14 @@ def mk_ball(pos, momentum, eid=None) -> ecs.EntityID:
     shape = nova.ShapeFactory.circle(8)
     body.add_shape(shape)
     body.linear_velocity = nova.Vector2(*momentum)
-    nova_update_collision_filter(body, category=NovaCollisionGroup.BALLS,
+    nova_update_collision_filter(body, category=category,
                                  mask=(NovaCollisionGroup.ENEMIES
                                        | NovaCollisionGroup.OBSTACLES))
     space.add_rigidbody(body)
 
     lifetime = Cooldown(5)
 
-    eid = mk_base_sprite('tileset_legacy', C.BALLS_1BIT[0], pos, eid=eid, layer=SpriteLayer.BULLETS, scale=0.5)
+    eid = mk_base_sprite('tileset_legacy', C.BALLS_1BIT[ball_idx], pos, eid=eid, layer=SpriteLayer.BULLETS, scale=0.5)
     ecs.add_component(eid, cs.Comp.IS_BALL, True)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, remove_entity_from_nova)
     ecs.add_component(eid, cs.Comp.HEALTH, C.BALL_HEALTH_INITIAL)
@@ -75,6 +75,12 @@ def mk_ball(pos, momentum, eid=None) -> ecs.EntityID:
     ecs.add_component(eid, cs.Comp.LIFETIME, lifetime)
 
     return eid
+
+
+def mk_passthrough_ball(pos, momentum, eid=None) -> ecs.EntityID:
+    print('MK_PASSTHROUGH')
+    category = NovaCollisionGroup.BALLS | NovaCollisionGroup.PASSTHROUGH
+    return mk_ball(pos, momentum, category=category, ball_idx=1, eid=eid)
 
 
 def mk_ball_slot(pos):
