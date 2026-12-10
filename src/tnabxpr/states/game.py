@@ -162,8 +162,6 @@ class Game(_StateTemplate):
         if self.app.is_stacked(self):
             return
 
-        # ecs.healthcheck()
-
         state_fn = {Phases.SETUP:        self.phase_setup,
                     Phases.SWITCH_LEVEL: self.phase_switch_level,
                     Phases.COUNTDOWN:    self.phase_countdown,
@@ -206,7 +204,6 @@ class Game(_StateTemplate):
 
         self.available_balls = self.max_balls
 
-        self.app.push(Countdown(self.app), StackPermissions.ALL)
         self.state = next(self.walker)
 
     def phase_play(self, dt):

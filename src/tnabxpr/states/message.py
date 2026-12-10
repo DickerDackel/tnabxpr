@@ -8,6 +8,7 @@ from pgcooldown import Cooldown
 import tnabxpr.config as C
 
 
+# Don't make this a StateTemplate.  This should run outside the ecs.
 class Message(GameState):
     def __init__(self, app, msg, duration=3):
         self.app = app
@@ -29,4 +30,7 @@ class Message(GameState):
 
     def update(self, dt):
         if self.cooldown.cold():
-            raise StateExit(0)
+            raise StateExit(-1)
+
+    def draw(self):
+        self.texture.draw(dstrect=self.rect)
