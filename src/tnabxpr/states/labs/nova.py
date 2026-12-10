@@ -27,7 +27,7 @@ from tnabxpr.launchers import mk_base_sprite, mk_mob_drop
 from tnabxpr.novahelpers import remove_entity_from_nova
 from tnabxpr.states.statetemplate import _StateTemplate
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
-from tnabxpr.utils import nova_update_collision_filter
+from tnabxpr.novahelpers import nova_update_collision_filter
 
 sm = StateMachine()
 sm.add('setup', 'run')
@@ -38,15 +38,6 @@ MATERIAL = nova.Material(restitution=1.0, friction=0.0)
 TARGET_RADIUS = 16
 TARGET_SPACING = 1
 BALL_RADIUS = 12
-
-
-def nova_update_collision_filter(body, enabled=None, group=None, category=None, mask=None):
-    cf = body.collision_filter
-    if enabled  is not None: cf.enabled  = enabled  # noqa:
-    if group    is not None: cf.group    = group
-    if category is not None: cf.category = category
-    if mask     is not None: cf.mask     = mask
-    body.collision_filter = cf
 
 
 def mk_target(pos):
@@ -77,14 +68,13 @@ def mk_target(pos):
 
 
 def mk_targets(center, width, height):
-    width = height = 2
+    width = height = 5
 
     def scale_up(n):
         return (n + 1) * 2 * (TARGET_RADIUS + TARGET_SPACING)
 
     p0 = vec2(center[0] - scale_up(width) / 2,
               center[1] - scale_up(height) / 2)
-    print(p0, center)
     for y in range(height):
         for x in range(width):
             delta = vec2(scale_up(x), scale_up(y))
@@ -107,7 +97,6 @@ def mk_ball(pos, aim):
     nova_update_collision_filter(body, category=NovaCollisionGroup.BALLS,
                                  mask=(NovaCollisionGroup.ENEMIES))
     G.space.add_rigidbody(body)
-    print(f'{pos=}  {aim=}  {body.position=}  {body.linear_velocity=}')
 
     circle = tcs.Circle(12, 'cyan')
 
@@ -165,19 +154,12 @@ class State(_StateTemplate):
     #     ...
 
     def phase_setup(self, dt):
-        print('setup')
-
         mk_targets(self.layout.canvas.center, 5, 5)
         self.crond.add(Cooldown(3, cold=True), self.again, repeat=True)
         self.state = next(self.walker)
 
     def phase_run(self, dt):
-        print(self.ball_pos)
-        def sys_print(eid, body):
-            print(body.position, body.linear_velocity)
-
-        # ecs.run_system(sys_print, cs.Comp.NOVA_BODY)
-        # self.state = next(self.walker)
+        ...
 
     def phase_teardown(self, dt):
         ...
