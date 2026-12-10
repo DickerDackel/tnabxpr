@@ -20,7 +20,7 @@ ASSETS = files('tnabxpr.assets')
 ROWS, COLUMNS = 22, 16
 TILESIZE = 16
 
-FULLSCREEN = True
+FULLSCREEN = False
 AUDIO_ENABLE = False
 
 STATE_SWITCH_COOLDOWN = 7.5
