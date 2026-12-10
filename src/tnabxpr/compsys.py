@@ -16,7 +16,6 @@ from glm import vec2
 from pgcooldown import Cooldown, LerpThing
 from pygame.typing import ColorLike
 from tinyecs import EntityID
-from tinyecs.compsys.dynamics import _angle_of
 
 import tnabxpr.config as C
 import tnabxpr.globals as G
@@ -154,7 +153,7 @@ def sys_orbit_aim(eid, prsa, orbit_aim):
 
     direction = glm.normalize(delta) if delta else vec2(1, 0)
     prsa.pos = pprsa.pos + direction * orbit_aim.radius
-    prsa.rotation = _angle_of(delta)
+    prsa.rotation = cs.angle_of(delta)
 
 
 def sys_prsa_from_nova(eid, prsa, body, prsa_from_nova):

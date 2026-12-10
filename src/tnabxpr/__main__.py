@@ -8,6 +8,7 @@ from os import environ
 import nova
 import pygame
 import tinyecs.compsys as cs
+
 from ddframework import soundpool  # sufficient to import, will set up channels
 
 from ddframework.app import App
@@ -21,6 +22,7 @@ from tnabxpr.states import SelfCheck, Splash, Title, Instructions, Game, Highsco
 from tnabxpr.utils import load_spritesheet, load_texture
 
 cs.register(star_import=True)
+cs.dynamics.use_radians = False
 
 
 def main():
