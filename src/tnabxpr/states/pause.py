@@ -8,7 +8,7 @@ from pgcooldown import LerpThing, LTRepeat
 import tnabxpr.config as C
 
 
-# NOTE: Pause is not an ECS state, since update would also update the game loop
+# Don't make this a StateTemplate.  This should run outside the ecs.
 class Pause(GameState):
     def __init__(self, app):
         self.app = app
