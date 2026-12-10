@@ -104,7 +104,7 @@ class _StateTemplate(GameState):
         elif e.type == pygame.KEYDOWN:
             if e.key == pygame.K_ESCAPE:
                 raise StateExit(0)
-            elif pygame.K_q and e.mod & pygame.KMOD_CTRL:
+            elif e.key == pygame.K_q and e.mod & pygame.KMOD_CTRL:
                 raise StateExit(-1)
         elif e.type == pygame.MOUSEBUTTONDOWN:
             ...
@@ -138,6 +138,8 @@ class _StateTemplate(GameState):
         self.run_domains(dt)
 
     def draw(self):
+        # debug_grid(self.app.renderer, self.layout)
+
         ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
 
         # This is **slow**, only enable if relevant
