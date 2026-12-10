@@ -20,7 +20,8 @@ import tnabxpr.globals as G
 from tnabxpr.launchers import mk_ball, mk_blast, mk_explosion, mk_text_label
 from tnabxpr.states.basestate import _BaseState
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
-from tnabxpr.utils import add_followup, nova_update_collision_filter
+from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova
+from tnabxpr.utils import add_followup, draw_circle
 
 
 def setup_nova(space, grid):

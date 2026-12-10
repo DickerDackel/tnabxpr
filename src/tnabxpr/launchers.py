@@ -19,8 +19,8 @@ import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
-from tnabxpr.novahelpers import remove_entity_from_nova
-from tnabxpr.utils import nova_update_collision_filter, random_vector, sprite_from_text
+from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova
+from tnabxpr.utils import random_vector, sprite_from_text
 
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
 

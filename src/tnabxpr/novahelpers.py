@@ -4,6 +4,15 @@ import tinyecs.compsys as cs
 import tnabxpr.globals as G
 
 
+def nova_update_collision_filter(body, enabled=None, group=None, category=None, mask=None):
+    cf = body.collision_filter
+    if enabled  is not None: cf.enabled  = enabled
+    if group    is not None: cf.group    = group
+    if category is not None: cf.category = category
+    if mask     is not None: cf.mask     = mask
+    body.collision_filter = cf
+
+
 def remove_entity_from_nova(eid):
     """Make sure, no staticbody is left in nova when the entity is removed.
 

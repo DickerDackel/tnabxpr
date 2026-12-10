@@ -30,7 +30,7 @@ def draw_circle(renderer, pos, radius, color='white', steps=36, dashed=False):
 
     for i in range(steps + 1):
         p1 = glm.rotate(v, glm.radians(i * phi))
-        if dashed and i % 2:
+        if not dashed or dashed and i % 2:
             renderer.draw_line(glm.round(p0 + pos), glm.round(p1 + pos))
         p0 = p1
 
@@ -75,15 +75,6 @@ def load_texture(fname, renderer, colorkey=None):
     atlas = {'0': texture.get_rect()}
 
     return texture, atlas
-
-
-def nova_update_collision_filter(body, enabled=None, group=None, category=None, mask=None):
-    cf = body.collision_filter
-    if enabled  is not None: cf.enabled  = enabled
-    if group    is not None: cf.group    = group
-    if category is not None: cf.category = category
-    if mask     is not None: cf.mask     = mask
-    body.collision_filter = cf
 
 
 def random_vector(min_speed, max_speed):
