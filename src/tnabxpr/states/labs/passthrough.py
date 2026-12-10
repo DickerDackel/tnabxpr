@@ -24,10 +24,9 @@ import tnabxpr.config as C
 import tnabxpr.globals as G
 
 from tnabxpr.launchers import mk_base_sprite, mk_mob_drop
-from novahelpers import remove_entity_from_nova
+from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova
 from tnabxpr.states.statetemplate import _StateTemplate
 from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
-from tnabxpr.utils import nova_update_collision_filter
 
 sm = StateMachine()
 sm.add('setup', 'run')
@@ -37,16 +36,7 @@ sm.add('teardown', 'setup')
 MATERIAL = nova.Material(restitution=1.0, friction=0.0)
 TARGET_RADIUS = 16
 TARGET_SPACING = 1
-BALL_RADIUS = 12
-
-
-def nova_update_collision_filter(body, enabled=None, group=None, category=None, mask=None):
-    cf = body.collision_filter
-    if enabled  is not None: cf.enabled  = enabled  # noqa:
-    if group    is not None: cf.group    = group
-    if category is not None: cf.category = category
-    if mask     is not None: cf.mask     = mask
-    body.collision_filter = cf
+BALL_RADIUS = 8
 
 
 def mk_target(pos):
@@ -77,7 +67,7 @@ def mk_target(pos):
 
 
 def mk_targets(center, width, height):
-    width = height = 2
+    width = height = 5
 
     def scale_up(n):
         return (n + 1) * 2 * (TARGET_RADIUS + TARGET_SPACING)
@@ -95,6 +85,7 @@ def mk_ball(pos, aim):
     pos = vec2(pos)
     aim = vec2(aim)
     momentum = aim - pos
+    momentum = (20, 0)
 
     prsa = cs.PRSA(pos=pos)
 
@@ -165,14 +156,14 @@ class State(_StateTemplate):
     #     ...
 
     def phase_setup(self, dt):
-        print('setup')
-
+        print('setting callback')
+        G.space.set_contact_callback(self.collision, nova.ContactEventType.ADDED)
+        G.space.set_solver_callback(self.solving, nova.SolverEventType.PRESOLVE)
         mk_targets(self.layout.canvas.center, 5, 5)
-        self.crond.add(Cooldown(3, cold=True), self.again, repeat=True)
+        self.crond.add(Cooldown(30, cold=True), self.again, repeat=True)
         self.state = next(self.walker)
 
     def phase_run(self, dt):
-        print(self.ball_pos)
         def sys_print(eid, body):
             print(body.position, body.linear_velocity)
 
@@ -191,7 +182,7 @@ class State(_StateTemplate):
         def sys_dump(eid, prsa, body, is_ball):
             print(f'Current: {prsa.pos=}  {body.position=}')
 
-        ecs.run_system(sys_dump, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL)
+        # ecs.run_system(sys_dump, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL)
 
         bkp_color = r.draw_color
 
@@ -213,3 +204,32 @@ class State(_StateTemplate):
         self.app.renderer.draw_line(self.ball_pos, G.mp)
 
         r.draw_color = bkp_color
+
+    def collision(self, space, event, user_arg):
+        body_a = event.body_a
+        body_b = event.body_b
+        cat_a = body_a.collision_filter.category
+        cat_b = body_b.collision_filter.category
+
+        if cat_a | cat_b != NovaCollisionGroup.ENEMIES | NovaCollisionGroup.BALLS:
+            return
+
+        print(f'Collide {body_a} <=> {body_b}')
+
+    def solving(self, space, pcp, user_arg):
+        body_a = pcp.body_a
+        body_b = pcp.body_b
+        cat_a = body_a.collision_filter.category
+        cat_b = body_b.collision_filter.category
+
+        print(f'SOLVER: {body_a=}')
+        print(f'        {body_b=}')
+        print(f'        {cat_a=}')
+        print(f'        {cat_b=}')
+        print(f'        {cat_a | cat_b} vs {NovaCollisionGroup.ENEMIES | NovaCollisionGroup.BALLS}')
+        if cat_a | cat_b != NovaCollisionGroup.ENEMIES | NovaCollisionGroup.BALLS:
+            print(f'SOLVING HIT {body_a} <=> {body_b}')
+            return True
+
+        print(f'SOLVING PASSTHROUGH {body_a} <=> {body_b}')
+        return False
