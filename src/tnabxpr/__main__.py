@@ -17,12 +17,24 @@ from ddframework.cache import cache as CACHE
 
 import tnabxpr.config as C
 import tnabxpr.globals as G
+import tnabxpr.states
 
-from tnabxpr.states import SelfCheck, Splash, Title, Instructions, Game, Highscores
 from tnabxpr.utils import load_spritesheet, load_texture
 
 cs.register(star_import=True)
 cs.dynamics.use_radians = False
+
+
+def find_modules(path, prefix=''):
+    for sub in sorted(iter_modules([path], prefix=prefix), key=itemgetter(2, 1)):
+        if sub.name in {'basestate', 'statetemplate'}: continue
+
+        if sub.ispkg:
+            new_path = path / sub.name
+            new_pfx = f'{prefix}.{sub.name}' if prefix else f'{sub.name}.'
+            yield from find_modules(new_path, new_pfx)
+        else:
+            yield sub.name
 
 
 def main():
@@ -30,19 +42,16 @@ def main():
         environ['SDL_VIDEODRIVER'] = 'wayland'
 
     cmdline = argparse.ArgumentParser(description=C.TITLE)
-    cmdline.add_argument('-L', '--list-labs', action='store_true', help='List of available states')
-    cmdline.add_argument('-g', '--game', action='store_true', help='Launch directly into the game')
-    cmdline.add_argument('-l', '--lab', type=str, help='Launch directly into a lab state')
     cmdline.add_argument('-m', '--mute', action='store_true', help='Disable audio output')
-    cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state')
     cmdline.add_argument('-w', '--window', action='store_true', help='Run in windowed mode')
+    cmdline.add_argument('-L', '--list-states', action='store_true', help='List of available states')
+    cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state (list with -L)')
     opts = cmdline.parse_args(sys.argv[1:])
 
-    if opts.list_labs:
-        print('\n'.join([mod.stem
-                         for mod in sorted(files('tnabxpr.states.labs').iterdir())
-                         if mod.stem not in {'__init__', '__pycache__'}]))
-        return
+    if opts.list_states:
+        print('\nAvailable states:')
+        for mod in find_modules(files('tnabxpr.states')):
+            print(f'    {mod}')
 
     soundpool.enabled = C.AUDIO_ENABLE if not opts.mute else opts.mute
 
@@ -91,37 +100,32 @@ def main():
             v.set_volume(0.3)
 
     # Setup states and kick off ----------------------------------------
-    if opts.lab:
-        lab = import_module(f'tnabxpr.states.labs.{opts.lab}')
+    if opts.state:
+        state = import_module(f'tnabxpr.states.{opts.state}')
 
         sm = StateMachine()
-        sm.add(lab.State(app), None)
+        sm.add(state.State(app), None, None)
 
         walker = sm.walker()
     else:
         states = {
-            'selfcheck': SelfCheck(app),
-            'splash': Splash(app),
-            'title': Title(app),
-            'instructions': Instructions(app),
-            'game': Game(app),
-            'highscores': Highscores(app),
+            'selfcheck':    tnabxpr.states.SelfCheck(app),
+            'splash':       tnabxpr.states.Splash(app),
+            'title':        tnabxpr.states.Title(app),
+            'instructions': tnabxpr.states.Instructions(app),
+            'game':         tnabxpr.states.Game(app),
+            'highscores':   tnabxpr.states.Highscores(app),
         }
 
         sm = StateMachine()
-        sm.add(states['selfcheck'], states['splash'])
-        sm.add(states['splash'], states['title'], states['game'])
-        sm.add(states['title'], states['instructions'], states['game'])
-        sm.add(states['instructions'], states['highscores'], states['game'])
-        sm.add(states['highscores'], states['title'], states['game'])
-        sm.add(states['game'], states['highscores'])
+        sm.add(states['selfcheck'],    states['splash'])
+        sm.add(states['splash'],       states['title'],        states['game'])
+        sm.add(states['title'],        states['instructions'], states['game'])
+        sm.add(states['instructions'], states['highscores'],   states['game'])
+        sm.add(states['highscores'],   states['title'],        states['game'])
+        sm.add(states['game'],         states['highscores'])
 
-        if opts.state is not None:
-            walker = sm.walker(states[opts.state])
-        elif opts.game:
-            walker = sm.walker(states['game'])
-        else:
-            walker = sm.walker()
+        walker = sm.walker()
 
     app.run(walker)
 

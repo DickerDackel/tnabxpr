@@ -96,7 +96,7 @@ def setup_nova(space, grid):
     return space
 
 
-class Game(_StateTemplate):
+class State(_StateTemplate):
     def __init__(self, app):
         self.app = app
         self.crond = CronD()
@@ -406,3 +406,6 @@ class Game(_StateTemplate):
             return True
 
         return False
+
+
+Game = State

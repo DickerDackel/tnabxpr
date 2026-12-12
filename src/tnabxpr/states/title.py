@@ -108,3 +108,6 @@ class Title(_BaseState):
         eid = ecs.create_entity()
         ecs.add_component(eid, cs.Comp.PRSA, prsa)
         ecs.add_component(eid, cs.Comp.EMITTER, emitter)
+
+
+State = Title

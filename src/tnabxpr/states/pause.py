@@ -9,7 +9,7 @@ import tnabxpr.config as C
 
 
 # Don't make this a StateTemplate.  This should run outside the ecs.
-class Pause(GameState):
+class State(GameState):
     def __init__(self, app):
         self.app = app
 
@@ -38,3 +38,6 @@ class Pause(GameState):
     def draw(self):
         if self.blink < 0.5:
             self.texture.draw(dstrect=self.rect)
+
+
+Pause = State

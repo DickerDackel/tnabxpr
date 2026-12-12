@@ -85,3 +85,6 @@ class Splash(_BaseState):
             eid = mk_text_label('nova physics', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
         self.crond.add(Cooldown(2.6), callback)
+
+
+State = Splash

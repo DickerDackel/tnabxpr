@@ -1,6 +1,6 @@
-from tnabxpr.states.selfcheck import SelfCheck
-from tnabxpr.states.splash import Splash
-from tnabxpr.states.title import Title
-from tnabxpr.states.instructions import Instructions
-from tnabxpr.states.game import Game
-from tnabxpr.states.highscores import Highscores
+from tnabxpr.states.selfcheck import State as SelfCheck
+from tnabxpr.states.splash import State as Splash
+from tnabxpr.states.title import State as Title
+from tnabxpr.states.instructions import State as Instructions
+from tnabxpr.states.game import State as Game
+from tnabxpr.states.highscores import State as Highscores

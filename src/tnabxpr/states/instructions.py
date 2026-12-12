@@ -54,3 +54,6 @@ class Instructions(_BaseState):
 
         pos = self.layout(1, 7).midbottom
         mk_text_label('Catch balls by getting close to them', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
+
+
+State = Instructions

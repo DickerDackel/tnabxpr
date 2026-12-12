@@ -8,7 +8,7 @@ from pgcooldown import Cooldown
 import tnabxpr.config as C
 
 
-class Countdown(GameState):
+class State(GameState):
     def __init__(self, app, from_=3):
         self.app = app
 
@@ -49,3 +49,6 @@ class Countdown(GameState):
             raise StateExit(-1)
 
         self.update_label(num)
+
+
+Countdown = State

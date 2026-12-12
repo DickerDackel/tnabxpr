@@ -51,3 +51,6 @@ class SelfCheck(_BaseState):
             ecs.add_component(eid, cs.Comp.SPRITE, sprite)
 
         self.crond.add(0.1, cronjob, True)
+
+
+State = SelfCheck
