@@ -3,6 +3,8 @@ import sys
 
 from importlib import import_module
 from importlib.resources import files
+from operator import itemgetter
+from pkgutil import iter_modules
 from os import environ
 
 import nova
@@ -42,8 +44,12 @@ def main():
         environ['SDL_VIDEODRIVER'] = 'wayland'
 
     cmdline = argparse.ArgumentParser(description=C.TITLE)
-    cmdline.add_argument('-m', '--mute', action='store_true', help='Disable audio output')
-    cmdline.add_argument('-w', '--window', action='store_true', help='Run in windowed mode')
+    g = cmdline.add_mutually_exclusive_group()
+    g.add_argument('-a', '--audio-on', action='store_true', help='Enable audo (rergardless of configuration)')
+    g.add_argument('-A', '--audio-off', action='store_true', help='Disable audo (rergardless of configuration)')
+    g = cmdline.add_mutually_exclusive_group()
+    g.add_argument('-f', '--fullscreen', action='store_true', help='Run fullscreen (rergardless of configuration)')
+    g.add_argument('-w', '--windowed', action='store_true', help='Run in window (rergardless of configuration)')
     cmdline.add_argument('-L', '--list-states', action='store_true', help='List of available states')
     cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state (list with -L)')
     opts = cmdline.parse_args(sys.argv[1:])
@@ -53,12 +59,19 @@ def main():
         for mod in find_modules(files('tnabxpr.states')):
             print(f'    {mod}')
 
-    soundpool.enabled = C.AUDIO_ENABLE if not opts.mute else opts.mute
+        raise SystemExit
+
+    soundpool.enabled = C.AUDIO_ENABLE
+    if opts.audio_on: soundpool.enabled = True
+    elif opts.audio_off: soundpool.enabled = False
+
+    fullscreen = C.FULLSCREEN
+    if opts.fullscreen: fullscreen = True
+    elif opts.windowed: fullscreen = False
 
     # Setup environment ------------------------------------------------
     pygame.init()
 
-    fullscreen = C.FULLSCREEN if not opts.window else False
     w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True, fullscreen=fullscreen)
 
     app = App(C.TITLE, window=w, resolution=C.SCREEN.size, fps=C.FPS, bgcolor=C.COLORS.background)
