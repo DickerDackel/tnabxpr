@@ -1,0 +1,8 @@
+build
+furo
+setuptools
+sphinx
+sphinx-autobuild
+git+https://forgejo.indieandmore.photography/dickerdackel/patternengine
+enum-tools[sphinx]
+sphinx-autodoc-typehints

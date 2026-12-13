@@ -26,6 +26,18 @@ from tnabxpr.types import Entity, NovaCollisionGroup, SpriteLayer
 
 
 def mk_base_sprite(spritesheet, name, pos, *, eid=None, **kwargs):
+    """Create an entity with a sprite and a prsa.
+
+    :param spritesheet: The spritesheet to take the sprite from
+    :param name: The specific entry of the given spritesheet
+    :param pos: Coordinates to place the PRSA
+    :param eid: Optional entity ID instead of a random uuid4
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+    """
+
     prsa = cs.PRSA(pos=vec2(pos))
 
     texture = CACHE['texture'][spritesheet]
@@ -42,15 +54,39 @@ def mk_base_sprite(spritesheet, name, pos, *, eid=None, **kwargs):
     return eid
 
 
-def mk_aim(parent, target, eid=None):
-    pos = vec2(-100, -100)
-    orbit = tcs.OrbitAim(anchor=Entity.PLAYER, target=Entity.CROSSHAIR, radius=C.PLAYER_AIM_RADIUS)
-
-    eid = mk_base_sprite('tileset_legacy', C.AIM_CURSORS['full'][1], pos, layer=SpriteLayer.HUD, eid=Entity.AIM)
-    ecs.add_component(eid, cs.Comp.ORBIT_AIM, orbit)
+# FIXME, outdated
+# def mk_aim(parent, target, eid=None):
+#     pos = vec2(-100, -100)
+#     orbit = tcs.OrbitAim(anchor=Entity.PLAYER, target=Entity.CROSSHAIR, radius=C.PLAYER_AIM_RADIUS)
+#
+#     eid = mk_base_sprite('tileset_legacy', C.AIM_CURSORS['full'][1], pos, layer=SpriteLayer.HUD, eid=Entity.AIM)
+#     ecs.add_component(eid, cs.Comp.ORBIT_AIM, orbit)
 
 
 def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=None) -> ecs.EntityID:
+    """Create a ball.
+
+    :param pos: Start position of the new ball
+    :param momentum: The momentum of the ball
+    :param category: The Nova collision group
+    :param ball_idx: Alternative sprite
+    :param eid: A fixed entity ID instead of the random uuid4
+
+    `ball_idx` is an index into `tnabxpr.config.BALLS_1BIT list
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.IS_BALL
+        - cs.Comp.FOLLOWUP
+        - cs.Comp.HEALTH
+        - cs.Comp.DAMAGE
+        - cs.Comp.PRSA_FROM_NOVA
+        - cs.Comp.NOVA_BODY
+        - cs.Comp.LIFETIME
+
+    """
+
     space = G.space
     body = nova.RigidBody(type=nova.RigidBodyType.DYNAMIC,
                           material=C.ZE_ELASTIC_MATERIAL,
@@ -78,11 +114,26 @@ def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=No
 
 
 def mk_passthrough_ball(pos, momentum, eid=None) -> ecs.EntityID:
+    """Create a non-colliding ball.
+
+    :param pos: Start position of the new ball
+    :param momentum: The momentum of the ball
+
+    Calls `tnabxpr.launchers.mk_ball` with a collison group that has the PASSTHROUGH bit set.
+    """
+
     category = NovaCollisionGroup.BALLS | NovaCollisionGroup.PASSTHROUGH
     return mk_ball(pos, momentum, category=category, ball_idx=1, eid=eid)
 
 
 def mk_ball_slot(pos):
+    """Create a ball slot in the gui.
+
+    :param pos: The screen position.
+
+    Runs `tnabxpr.launchers.mk_base_sprite`.
+    """
+
     return mk_base_sprite('tileset_legacy', C.BALLS_1BIT[0], pos, layer=SpriteLayer.HUD, scale=0.5)
 
 
@@ -95,6 +146,31 @@ def mk_blast(pos,
              scale_t0=0.25, scale_t1=1,
              alpha_t0=255, alpha_t1=0,
              ease='out_quint'):
+    """Create a ball.
+
+    :param pos: Start position of the new ball
+    :param duration: Diration of the blast animation
+    :param shapes: List of shapes to chose from for the particles
+    :param layer: The sprite layer e.g. SpriteLayer.FX_GROUND
+    :param shards_min: Minumum number of shards
+    :param shards_min: Maximum number of shards
+    :param r_min: Minumum radius particles drift
+    :param r_max: Maximum radius particles drift
+    :param scale_t0: Sprite scale at start
+    :param scale_t1: Sprite scale at end
+    :param alpha_t0: Sprite alpha at start
+    :param alpha_t1: Sprite alpha at end
+    :param ease: Easing function for drift, scale and alpha lerps
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.LIFETIME
+        - cs.Comp.LERP_ALPHA
+        - cs.Comp.LERP_SCALE
+        - cs.Comp.LERP_POSITION
+    """
+
     for i in range(randint(shards_min, shards_max)):
         lifetime = Cooldown(duration)
         lerp_alpha = LerpThing(alpha_t0, alpha_t1, duration, ease=easings[ease], repeat=LTRepeat.OFF)
@@ -115,6 +191,19 @@ def mk_blast(pos,
 
 
 def mk_text_label(txt, pos, font, color, renderer, layer=0, eid=None):
+    """Create a sprite holding text.
+
+    :param txt: The actual text
+    :param pos: Position sprite
+    :param font: Font to use for the text
+    :param color: Text color
+    :param layer: The sprite layer e.g. SpriteLayer.HUD
+    :param eid: An optional fixed EntityID instead of a random uuid4
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+    """
     prsa = cs.PRSA(pos=pos)
     sprite = sprite_from_text(txt, font, color, renderer, layer=layer)
 
@@ -128,12 +217,19 @@ def mk_text_label(txt, pos, font, color, renderer, layer=0, eid=None):
 def mk_blinking_text(interval, crond, *args, **kwargs):
     """Convert a text label sprite into a blinking text.
 
-    This first creates a sprite component containing the rendered text.  Then
-    it moves this sprite over into a blink component and remove the sprite
-    component.
+    See `tnabxpr.launchers.mk_text_label`.
 
-    Finally it establishes 2 cronjobs, one who re-adds the saved sprite as a
-    sprite component, and another one that removes it again, 0.5s apart.
+    This first creates a sprite component containing the rendered text.  Then
+    it removes the sprite component but saves a reference to it in a cron job.
+
+    For the blinking, it establishes 2 cronjobs, one who re-adds the saved
+    sprite as a sprite component, and another one that removes it again, 0.5s
+    apart.
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.CROND
     """
 
     eid = mk_text_label(*args, **kwargs)
@@ -151,6 +247,11 @@ def mk_blinking_text(interval, crond, *args, **kwargs):
 
 
 def mk_cardstack(pos):
+    """Draw the card stack in the bottom right gui.
+
+    *FIXME* must be removed/reworked
+    """
+
     offset = vec2(5, 2)
     pos = vec2(pos)
     card = '532'
@@ -162,6 +263,11 @@ def mk_cardstack(pos):
 
 
 def mk_loot_drop(pos, target, amount):
+    """Drop loot cards.
+
+    *FIXME* must be removed/reworked
+    """
+
     # ring = pe.Disk(8)
     ring = pe.Ring(1, 8, -90, 30, True)
     heartbeat = pe.Heartbeat(0.1)
@@ -191,19 +297,18 @@ def mk_loot_drop(pos, target, amount):
     ecs.add_component(eid, cs.Comp.EMITTER, emitter)
 
 
-def mk_crosshair(pos) -> ecs.EntityID:
-    # eid = mk_base_sprite('tileset_legacy', C.CURSORS_1BIT[1], pos, layer=SpriteLayer.HUD, eid=Entity.CROSSHAIR)
-
-    prsa = cs.PRSA(pos=pos)
-
-    eid = ecs.create_entity(Entity.CROSSHAIR)
-    ecs.add_component(eid, cs.Comp.PRSA, prsa)
-    ecs.add_component(eid, cs.Comp.WANTS_MOUSE, True)
-
-    return eid
-
-
 def mk_explosion(pos):
+    """Create an explosion from particles.
+
+    This calls `tnabxpr.launchers.mk_blast` with the following configuration:
+        - duration = 0.75,
+        - r_min = 8, r_max = 16,
+        - scale_t0 = 0.125, scale_t1 = 0.5,
+        - alpha_t0 = 255, alpha_t1 = 64,
+        - shapes = C.BLAST_SPRITES,
+        - layer = SpriteLayer.FX_GROUND
+    """
+
     mk_blast(pos,
              duration=0.75,
              r_min=8, r_max=16,
@@ -215,6 +320,26 @@ def mk_explosion(pos):
 
 # sprite is recycled from previous entity
 def mk_mob(pos, sprite):
+    """Creates a random mob.
+
+    :param pos: Initial positionn of the mob
+    :param sprite: A sprite index into the cache
+
+    Adds:
+        - cs.Comp.IS_MOB
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.NOVA_BODY
+        - cs.Comp.HEALTH
+        - cs.Comp.DAMAGE
+        - cs.Comp.PRSA_FROM_NOVA
+        - cs.Comp.FOLLOWUP
+        - cs.Comp.HITBOX
+
+    The followup will createt an explosion.
+
+    """
+
     prsa = cs.PRSA(pos=vec2(pos))
 
     space = G.space
@@ -252,6 +377,16 @@ def mk_mob(pos, sprite):
 
 
 def mk_mob_impact(pos):
+    """Create the dust cloud when the mob drops.
+
+    This calls `tnabxpr.launchers.mk_blast` with the following configuration:
+        - duration = 1
+        - r_min = 16, r_max = 32
+        - scale_t0 = 0.25, scale_t1 = 2
+        - shapes = C.BLAST_SPRITES
+        - layer = SpriteLayer.FX_GROUND
+    """
+
     mk_blast(pos,
              duration=1,
              shapes=C.BLAST_SPRITES,
@@ -261,6 +396,22 @@ def mk_mob_impact(pos):
 
 
 def mk_mob_drop(pos, mob_id=None):
+    """Drop animation when mobs enter the arena.
+
+    :param pos: Start position for the mob
+    :param mob_id: An optional fixed sprite index.  Random sprite from C.MOBS_1BIT if missing.
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.LERP_SCALE
+        - cs.Comp.LIFETIME
+        - cs.Comp.FOLLOWUP
+
+    Lifetime is over the drop.  After that, followup will launch the actual mob.
+
+    """
+
     DROP_DURATION = 0.5
 
     play_sound(CACHE['audio']['mob-drop'])
@@ -284,6 +435,22 @@ def mk_mob_drop(pos, mob_id=None):
 
 
 def mk_player(pos, grid) -> ecs.EntityID:
+    """Create the player entity.
+
+    :param pos: Start position for the player
+    :param grid: The playfield grid, used to constrain the position
+
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+        - cs.Comp.WORLD
+        - cs.Comp.CIRCLE
+
+    The circle visualizes the catch radius for balls.
+
+    """
+
     circle = tcs.Circle(C.PLAYER_AIM_RADIUS, 'grey40', dashed=True)
 
     eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, layer=SpriteLayer.PLAYER, eid=Entity.PLAYER)
@@ -294,6 +461,24 @@ def mk_player(pos, grid) -> ecs.EntityID:
 
 
 def mk_playfield(grid):
+    """Create the playfield.
+
+    :param grid: The playfield grid
+
+    Creates the full playfield.
+
+    .. note:: 
+
+        FIXME: Crazy that these are all individual entities. Should be a
+        backdrop instead.
+
+    Adds:
+        - cs.Comp.SPRITE
+        - cs.Comp.PRSA
+
+    The circle visualizes the catch radius for balls.
+
+    """
     mk_base_sprite('tileset_legacy', C.WALLS['nw'], grid(0, 0).center, layer=SpriteLayer.GROUND)
     mk_base_sprite('tileset_legacy', C.WALLS['sw'], grid(0, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
     mk_base_sprite('tileset_legacy', C.WALLS['ne'], grid(C.COLUMNS - 1, 0).center, layer=SpriteLayer.GROUND)
@@ -312,6 +497,14 @@ def mk_playfield(grid):
             mk_base_sprite('tileset_legacy', '16', grid(x, y).center, layer=SpriteLayer.GROUND)
 
 def mk_shaker(eid):
+    """Add a shake effect to an existing entity.
+
+    :param eid: The existing entity ID
+
+    Adds:
+        - cs.Comp.SHAKE
+    """
+
     prsa = ecs.comp_of_eid(eid, cs.Comp.PRSA)
     shake = tcs.Shake(anchor=prsa.pos, distance=0.75, duration=Cooldown(0.5))
 

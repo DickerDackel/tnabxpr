@@ -46,12 +46,6 @@ extend_enum(cs.Comp, 'RECT')
 extend_enum(cs.Comp, 'SHAKE')
 
 
-@dataclass
-class BlinkText:
-    sprite: cs.TSprite
-    blink: LerpThing
-
-
 class OrbitAim(NamedTuple):
     anchor: str
     target: str
@@ -59,12 +53,35 @@ class OrbitAim(NamedTuple):
 
 
 class Shake(NamedTuple):
-    anchor: vec2
+    """Let an entity shake in place, e.g. after a hit.
+
+    :param distance: The amount of shake in pixels
+    :param duration: The time the entity will shake
+
+    The accompanying system will directly overwrite prsa.offset.  Make sure
+    you don't have 2 concurrent systems using this.
+    """
+
     distance: float
     duration: Cooldown
 
 
 class Circle(NamedTuple):
+    """A component to draw a circle.
+
+    :param radius: The radius of the circle
+    :param color: The draw color
+    :param steps: Segments to create the circle from
+    :param dashed: If the segments will be drawn dashed or not
+
+    .. note::
+
+        OpenGL and thus sdl2 don't support circle drawing.  Circles are
+        created from a number of lines, which is controlled by the step
+        parameter. If you have a lot of small entities, it makes sense to
+        reduce the number of steps to e.g. something like 8.
+    """
+
     radius: float
     color: ColorLike
     steps: int = 36
@@ -72,11 +89,11 @@ class Circle(NamedTuple):
 
 
 def sys_catch_ball(eid, prsa, body, is_ball, *, player):
-    """Add a target_propnav comp to a ball when it's close to the player.
+    """Add a TARGET_PROPNAV comp to a ball when it's close to the player.
 
     :param prsa: The PRSA transform object of the entity
     :param body: The nova body of the entity
-    :param is_ball: A flag component to aim this system
+    :param is_ball: A flag component to target this system
     :param player: The eid of the player to propnav towards
 
     """
@@ -98,15 +115,6 @@ def sys_catch_ball(eid, prsa, body, is_ball, *, player):
         track = cs.TrackPropNav(player, allowed_angle=720, splash_radius=16)
         ecs.add_component(eid, cs.Comp.TRACK_PROPNAV, track)
         ecs.add_component(eid, cs.Comp.MOMENTUM, momentum)
-
-
-def sys_draw_blinktext(eid, prsa, blinktext):
-    if blinktext.blink < 0.5:
-        return
-
-    srcrect = blinktext.sprite.texture.get_rect()
-    dstrect = srcrect.move_to(center=prsa.pos)
-    blinktext.sprite.texture.draw(dstrect=dstrect)
 
 
 def sys_bulk_march(entities):
@@ -137,7 +145,7 @@ def sys_draw_circle(eid, prsa, circle, *, renderer):
     """Draw a circle for debugging purposes (mostly).
 
     :param prsa: The PRSA transform object of the entity
-    :param circle: A circle configuration object
+    :param circle: A `Circle` configuration object
     :param renderer: The SDL2 renderer, must be provided by the caller
     """
 
@@ -149,15 +157,13 @@ def sys_draw_circle(eid, prsa, circle, *, renderer):
                 color=circle.color)
 
 
-def sys_draw_rect(eid, rect, color, *, renderer):
-    bkp_color = renderer.draw_color
-    renderer.draw_color = color
-    renderer.draw_rect(rect)
-    renderer.draw_color = bkp_color
-    print(f'RECT  {rect=}')
+def sys_draw_nova_aabb(eid, body, *, renderer, color='cyan'):
+    """Draw nova bounding boxes for debugging purposes.
 
+    :param eid: The entity ID
+    :param body: The nova body
+    """
 
-def sys_draw_nova_aabb(eid, body, *, renderer):
     bkp_color = renderer.draw_color
     renderer.draw_color = 'cyan'
     r = pygame.Rect(body.aabb.min_x,
@@ -169,16 +175,21 @@ def sys_draw_nova_aabb(eid, body, *, renderer):
     renderer.draw_color = bkp_color
 
 
-def sys_draw_nova_shape(eid, body, *, renderer):
+def sys_draw_nova_shape(eid, body, *, renderer, color='yellow'):
+    """Draw nova shapes for debugging purposes.
+
+    :param eid: The entity ID
+    :param body: The nova body
+    """
+
     bkp_color = renderer.draw_color
-    renderer.draw_color = 'yellow'
+    renderer.draw_color = color
 
     anchor = body.position
     for shape in body.iter_shapes():
-
         if isinstance(shape, nova.shape.Circle):
             pos = (shape.center + anchor).to_tuple()
-            draw_circle(renderer, pos, shape.radius, color='yellow')
+            draw_circle(renderer, pos, shape.radius, color=color)
 
         elif isinstance(shape, nova.shape.Polygon):
             p0 = (shape.vertices[0] + anchor).to_tuple()
@@ -248,5 +259,4 @@ def sys_shake(eid, shake, prsa):
         ecs.remove_component(eid, cs.Comp.SHAKE)
 
     angle = glm.two_pi() * random()
-    offset = glm.rotate(vec2(shake.distance), angle)
-    prsa.pos = vec2(shake.anchor) + offset
+    prsa.offset = glm.rotate(vec2(shake.distance), angle)
