@@ -251,8 +251,8 @@ class State(_StateTemplate):
         #
         # Ignore the travelled, t0, and dt shit, that's just to calculate the alpha
         while distance > 0:
-            cast = G.space.cast_ray(v1, v2, 1, cf)
-            # if cast: print(len(cast), cast)
+
+            cast = G.space.cast_ray(v1, v2, 99, cf)
 
             travelled = total_distance - distance
             t0 = travelled / total_distance
@@ -260,8 +260,16 @@ class State(_StateTemplate):
                 ball_trail(v1, v2, t0, dt)
                 break
 
-            v2 = cast[0].position
-            normal = cast[0].normal
+            min_dist = float("inf")
+            closest = None
+            for hit in cast:
+                dist = (hit.position - v1).len2()
+                if dist < min_dist:
+                    min_dist = dist
+                    closest = hit
+
+            v2 = closest.position
+            normal = closest.normal
             actual_length = (v2 - v1).len()
             distance -= actual_length
 
