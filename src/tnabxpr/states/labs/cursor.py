@@ -25,7 +25,7 @@ import tnabxpr.globals as G
 from tnabxpr.launchers import mk_base_sprite, mk_mob_drop
 from tnabxpr.states.statetemplate import _StateTemplate
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
-from tnabxpr.utils import nova_update_collision_filter
+from tnabxpr.novahelpers import nova_update_collision_filter
 
 
 sm = StateMachine()

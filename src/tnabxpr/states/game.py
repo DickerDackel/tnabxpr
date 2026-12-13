@@ -17,6 +17,7 @@ from ddframework.soundpool import play_sound, pause_all_sounds, unpause_all_soun
 from ddframework.statemachine import StateMachine
 from ddframework.cache import cache as CACHE
 from glm import vec2
+from nova.models import CollisionFilter
 from pgcooldown import Cooldown, CronD
 
 import tnabxpr.compsys as tcs
@@ -27,7 +28,7 @@ from tnabxpr.launchers import (mk_aim, mk_ball, mk_ball_slot, mk_cardstack,
                                mk_crosshair, mk_loot_drop, mk_mob_drop,
                                mk_passthrough_ball, mk_player, mk_playfield,
                                mk_shaker)
-from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova
+from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova, nv_move_towards
 from tnabxpr.utils import add_followup, draw_circle
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
 from tnabxpr.states.pause import Pause
@@ -109,7 +110,6 @@ class State(_StateTemplate):
         G.keys = pygame.key.get_pressed()
         G.mp = self.app.renderer.coordinates_from_window(pygame.mouse.get_pos())
         G.mb = pygame.mouse.get_pressed()
-        self.emouse_pos = (0, 0)
 
         self.max_balls = self.available_balls = C.BALL_NO_INITIAL
         self.max_balls = 4
@@ -133,7 +133,7 @@ class State(_StateTemplate):
         mk_cardstack(self.grid_screen(30, 18).center)
         mk_crosshair(G.mp)
         mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
-        mk_aim(Entity.PLAYER, Entity.CROSSHAIR, eid=Entity.AIM)
+        # mk_aim(Entity.PLAYER, Entity.CROSSHAIR, eid=Entity.AIM)
 
         self.cd_march = Cooldown(C.MOB_MARCH_COOLDOWN)
 
@@ -149,8 +149,6 @@ class State(_StateTemplate):
             if e.key == pygame.K_p:
                 pause_all_sounds()
                 self.app.push(Pause(self.app), StackPermissions.DRAW)
-        elif e.type == pygame.MOUSEMOTION:
-            self.emouse_pos = e.pos
 
         v = vec2()
         if G.keys[pygame.K_w]: v += (0, -1)
@@ -192,13 +190,83 @@ class State(_StateTemplate):
         super().update(dt)
 
     def draw(self):
-        r = self.app.renderer
-        # debug_grid(r, self.grid_playfield)
+        renderer = self.app.renderer
+        # debug_grid(renderer, self.grid_playfield)
 
         ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
-        ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.CIRCLE, renderer=r)
+        ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.CIRCLE, renderer=renderer)
+
+        ecs.run_system(tcs.sys_draw_nova_aabb, cs.Comp.NOVA_BODY, renderer=renderer)
+        # ecs.run_system(tcs.sys_draw_nova_shape, cs.Comp.NOVA_BODY, renderer=renderer)
+
+        self.draw_shot_preview()
 
         self.app.window.title = f'{self.app.title} - FPS: {self.app.current_fps:.3f}  Shots fired: {self.balls_fired}  Entities: {len(ecs.eidx)} cs.Components: {len(ecs.oidx)}'
+
+    def draw_shot_preview(self):
+        texture = CACHE['texture']['tilemap']
+        srcrect = CACHE['atlas']['tilemap']['776']
+
+        def ball_trail(v1, v2, t0, dt):
+            distance = int((v2 - v1).len())
+            for i, pos in enumerate(range(C.AIM_PREVIEW_STEP, distance, C.AIM_PREVIEW_STEP)):
+                v = nv_move_towards(v1, v2, pos)
+
+                dstrect = srcrect.move_to(center=v.to_tuple()).scale_by(0.25)
+
+                bkp_alpha = texture.alpha
+                texture.alpha = 255 * (1 - pygame.math.lerp(0, 1, t0 + i * dt))
+                texture.draw(srcrect=srcrect, dstrect=dstrect)
+                texture.alpha = bkp_alpha
+
+        cf = CollisionFilter(enabled=True,
+                             group=0,
+                             category=NovaCollisionGroup.BALLS,
+                             mask=(NovaCollisionGroup.ENEMIES
+                                   | NovaCollisionGroup.OBSTACLES))
+
+        pos1 = nova.Vector2(ecs.comp_of_eid(Entity.PLAYER, cs.Comp.PRSA).pos)
+        pos2 = nova.Vector2(ecs.comp_of_eid(Entity.CROSSHAIR, cs.Comp.PRSA).pos)
+
+        if pos1 == pos2: return
+        direction = (pos2 - pos1).normalize()
+
+        distance = total_distance = C.AIM_PREVIEW_LENGTH
+        dt = 1 / (total_distance / 8)
+        v1 = pos1
+        v2 = pos1 + direction * distance
+
+        # Repeat until distance is exhausted:
+        #   1. Cast a ray
+        #   2a. it misses, draw the ball trail and exit
+        #   2b. It hits
+        #   3. Draw the trail between the start and the hit point
+        #   4. reduce the remaining distance by this segment's length
+        #   6. The new start point is the hit point
+        #   7. The new destination is the reflected trail with the length of the remaining distancae
+        #
+        # Ignore the travelled, t0, and dt shit, that's just to calculate the alpha
+        while distance > 0:
+            cast = G.space.cast_ray(v1, v2, 1, cf)
+            # if cast: print(len(cast), cast)
+
+            travelled = total_distance - distance
+            t0 = travelled / total_distance
+            if not cast:
+                ball_trail(v1, v2, t0, dt)
+                break
+
+            v2 = cast[0].position
+            normal = cast[0].normal
+            actual_length = (v2 - v1).len()
+            distance -= actual_length
+
+            ball_trail(v1, v2, t0, dt)
+
+            reflect = (v2 - v1).normalize().reflect(normal)
+
+            v1 = v2 + normal * 0.01
+            v2 = v1 + reflect * distance
 
     def phase_setup(self, dt):
         self.slotted_balls = [mk_ball_slot(self.grid_screen(i, 0).center)
@@ -303,14 +371,12 @@ class State(_StateTemplate):
 
         def collide_player_enemy(body_a, body_b):
             player, enemy = primary_left_or_right(body_a, body_b, NovaCollisionGroup.PLAYER)
-            # print(f'COLLISION player enemy  {player=}  {enemy=}')
-            ...  # FIXME
+            ...
 
             return True
 
         def collide_player_enemy_bullets(body_a, body_b):
             player, bullet = primary_left_or_right(body_a, body_b, NovaCollisionGroup.PLAYER)
-            # print(f'COLLISION player enemy-bullet  {player=}  {bullet=}')
             play_sound(CACHE['audio']['player-hit'])
 
             damage = ecs.comp_of_eid(bullet, cs.Comp.DAMAGE)
@@ -321,16 +387,14 @@ class State(_StateTemplate):
 
         def collide_player_upgrade(body_a, body_b):
             player, upgrade = primary_left_or_right(body_a, body_b, NovaCollisionGroup.PLAYER)
-            # print(f'COLLISION player upgrade  {player=}  {upgrade=}')
             play_sound(CACHE['audio']['pickup-upgrade'])
 
-            ...  # FIXME
+            ...
 
             return True
 
         def collide_ball_enemy(body_a, body_b):
             ball, enemy = primary_left_or_right(body_a, body_b, NovaCollisionGroup.PLAYER)
-            # print(f'COLLISION ball enemy  {ball=}  {enemy=}')
 
             damage = ecs.comp_of_eid(ball, cs.Comp.DAMAGE)
             health = max(0, ecs.comp_of_eid(enemy, cs.Comp.HEALTH) - damage)
@@ -351,7 +415,6 @@ class State(_StateTemplate):
 
         def collide_ball_obstacle(body_a, body_b):
             play_sound(CACHE['audio']['ball-wall'])
-            # print('COLLISION ball obstacle')
 
             cat_a = body_a.collision_filter.category
             ball = ecs.eid_of_comp(body_a if cat_a == NovaCollisionGroup.BALLS else body_b)[0]
@@ -361,7 +424,6 @@ class State(_StateTemplate):
 
         def collide_cardstack_loot(body_a, body_b):
             cards, loot = primary_left_or_right(body_a, body_b, NovaCollisionGroup.CARDSTACK)
-            # print(f'COLLISION cards loot  {cards=}  {loot=}')
 
             play_sound(CACHE['audio']['pickup-loot'])
 

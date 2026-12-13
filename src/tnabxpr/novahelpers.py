@@ -1,3 +1,4 @@
+import nova
 import tinyecs as ecs
 import tinyecs.compsys as cs
 
@@ -28,3 +29,16 @@ def remove_entity_from_nova(eid):
 
     ecs.remove_component(eid, cs.Comp.NOVA_BODY)
     G.space.remove_rigidbody(body)
+
+
+def nv_move_towards(v1, v2, distance):
+    v = v2 - v1
+    total_length = v.len()
+    direction = v.normalize()
+
+    step = min(distance, total_length) if distance >= 0 else -min(abs(distance), total_length)
+    return v1 + direction * step
+
+
+def nv_round(v):
+    return nova.Vector2(round(v.x), round(v.y))

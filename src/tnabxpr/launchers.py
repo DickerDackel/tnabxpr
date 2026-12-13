@@ -78,7 +78,6 @@ def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=No
 
 
 def mk_passthrough_ball(pos, momentum, eid=None) -> ecs.EntityID:
-    print('MK_PASSTHROUGH')
     category = NovaCollisionGroup.BALLS | NovaCollisionGroup.PASSTHROUGH
     return mk_ball(pos, momentum, category=category, ball_idx=1, eid=eid)
 
@@ -193,7 +192,12 @@ def mk_loot_drop(pos, target, amount):
 
 
 def mk_crosshair(pos) -> ecs.EntityID:
-    eid = mk_base_sprite('tileset_legacy', C.CURSORS_1BIT[1], pos, layer=SpriteLayer.HUD, eid=Entity.CROSSHAIR)
+    # eid = mk_base_sprite('tileset_legacy', C.CURSORS_1BIT[1], pos, layer=SpriteLayer.HUD, eid=Entity.CROSSHAIR)
+
+    prsa = cs.PRSA(pos=pos)
+
+    eid = ecs.create_entity(Entity.CROSSHAIR)
+    ecs.add_component(eid, cs.Comp.PRSA, prsa)
     ecs.add_component(eid, cs.Comp.WANTS_MOUSE, True)
 
     return eid

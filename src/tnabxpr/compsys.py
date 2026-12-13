@@ -26,6 +26,7 @@ from tnabxpr.utils import draw_circle
 extend_enum(cs.Comp, 'BLINK_TEXT')
 extend_enum(cs.Comp, 'CATCHABLE')
 extend_enum(cs.Comp, 'CIRCLE')
+extend_enum(cs.Comp, 'COLOR')
 extend_enum(cs.Comp, 'DAMAGE')
 extend_enum(cs.Comp, 'HEALTH')
 extend_enum(cs.Comp, 'HITBOX')
@@ -40,6 +41,7 @@ extend_enum(cs.Comp, 'ORBIT_AIM')
 extend_enum(cs.Comp, 'PRSA_FROM_NOVA')
 extend_enum(cs.Comp, 'PRSA_TO_NOVA')
 extend_enum(cs.Comp, 'POINTS')
+extend_enum(cs.Comp, 'RECT')
 extend_enum(cs.Comp, 'SHAKE')
 
 
@@ -66,55 +68,6 @@ class Circle(NamedTuple):
     color: ColorLike
     steps: int = 36
     dashed: bool = False
-
-
-def sys_draw_blinktext(eid, prsa, blinktext):
-    if blinktext.blink < 0.5:
-        return
-
-    srcrect = blinktext.sprite.texture.get_rect()
-    dstrect = srcrect.move_to(center=prsa.pos)
-    blinktext.sprite.texture.draw(dstrect=dstrect)
-
-
-def sys_draw_circle(eid, prsa, circle, *, renderer):
-    """Draw a circle for debugging purposes (mostly).
-
-    :param prsa: The PRSA transform object of the entity
-    :param circle: A circle configuration object
-    :param renderer: The SDL2 renderer, must be provided by the caller
-    """
-
-    draw_circle(renderer,
-                prsa.pos,
-                circle.radius,
-                steps=circle.steps,
-                dashed=circle.dashed,
-                color=circle.color)
-
-
-def sys_bulk_march(entities):
-    """Make all the mobs take a step.
-
-    :param eid: The entity ID of for the components.
-    :param prsa: The PRSA transform object of the entity
-    :param body: The nova body of the entity
-    :param march_cooldown: Timeout between steps
-
-    """
-
-    # Don't play a sound for each individual sprite
-    sfx = False
-
-    for eid, prsa, body in entities:
-        sfx = True
-
-        body.position += nova.Vector2(0, C.MOB_MARCH_STEP)
-        prsa.pos = vec2(*body.position)
-
-    if sfx:
-        snd = choice(C.MARCHING_SOUNDS)
-        play_sound(CACHE['audio'][snd])
 
 
 def sys_catch_ball(eid, prsa, body, is_ball, *, player):
@@ -144,6 +97,79 @@ def sys_catch_ball(eid, prsa, body, is_ball, *, player):
         track = cs.TrackPropNav(player, allowed_angle=720, splash_radius=16)
         ecs.add_component(eid, cs.Comp.TRACK_PROPNAV, track)
         ecs.add_component(eid, cs.Comp.MOMENTUM, momentum)
+
+
+def sys_draw_blinktext(eid, prsa, blinktext):
+    if blinktext.blink < 0.5:
+        return
+
+    srcrect = blinktext.sprite.texture.get_rect()
+    dstrect = srcrect.move_to(center=prsa.pos)
+    blinktext.sprite.texture.draw(dstrect=dstrect)
+
+
+def sys_bulk_march(entities):
+    """Make all the mobs take a step.
+
+    :param eid: The entity ID of for the components.
+    :param prsa: The PRSA transform object of the entity
+    :param body: The nova body of the entity
+    :param march_cooldown: Timeout between steps
+
+    """
+
+    # Don't play a sound for each individual sprite
+    sfx = False
+
+    for eid, prsa, body in entities:
+        sfx = True
+
+        body.position += nova.Vector2(0, C.MOB_MARCH_STEP)
+        prsa.pos = vec2(*body.position)
+
+    if sfx:
+        snd = choice(C.MARCHING_SOUNDS)
+        play_sound(CACHE['audio'][snd])
+
+
+def sys_draw_circle(eid, prsa, circle, *, renderer):
+    """Draw a circle for debugging purposes (mostly).
+
+    :param prsa: The PRSA transform object of the entity
+    :param circle: A circle configuration object
+    :param renderer: The SDL2 renderer, must be provided by the caller
+    """
+
+    draw_circle(renderer,
+                prsa.pos,
+                circle.radius,
+                steps=circle.steps,
+                dashed=circle.dashed,
+                color=circle.color)
+
+
+def sys_draw_rect(eid, rect, color, *, renderer):
+    bkp_color = renderer.draw_color
+    renderer.draw_color = color
+    renderer.draw_rect(rect)
+    renderer.draw_color = bkp_color
+    print(f'RECT  {rect=}')
+
+
+def sys_draw_nova_aabb(eid, body, *, renderer):
+    bkp_color = renderer.draw_color
+    renderer.draw_color = 'cyan'
+    r = pygame.Rect(body.aabb.min_x,
+                    body.aabb.min_y,
+                    body.aabb.max_x - body.aabb.min_x,
+                    body.aabb.max_y - body.aabb.min_y)
+    renderer.draw_rect(r)
+
+    renderer.draw_color = bkp_color
+
+
+def sys_draw_nova_shape(eid, body, *, renderer):
+    print(body)
 
 
 def sys_orbit_aim(eid, prsa, orbit_aim):
