@@ -77,6 +77,9 @@ def setup_nova(space, grid):
                                            | NovaCollisionGroup.PLAYER))
 
         space.add_rigidbody(body)
+        eid = ecs.create_entity()
+        ecs.add_component(eid, cs.Comp.NOVA_BODY, body)
+        ecs.add_component(eid, cs.Comp.IS_WALL, True)
 
     # ground
     rect = pygame.Rect(0, 0, grid.width, 10).move_to(midtop=grid.midbottom)
@@ -196,8 +199,9 @@ class State(_StateTemplate):
         ecs.run_bulk_system(cs.sys_bulk_draw_sprites, cs.Comp.SPRITE, cs.Comp.PRSA, layered=True)
         ecs.run_system(tcs.sys_draw_circle, cs.Comp.PRSA, cs.Comp.CIRCLE, renderer=renderer)
 
-        ecs.run_system(tcs.sys_draw_nova_aabb, cs.Comp.NOVA_BODY, renderer=renderer)
-        # ecs.run_system(tcs.sys_draw_nova_shape, cs.Comp.NOVA_BODY, renderer=renderer)
+        if G.opts.nova_debug:
+            ecs.run_system(tcs.sys_draw_nova_aabb, cs.Comp.NOVA_BODY, renderer=renderer)
+            ecs.run_system(tcs.sys_draw_nova_shape, cs.Comp.NOVA_BODY, renderer=renderer)
 
         self.draw_shot_preview()
 
