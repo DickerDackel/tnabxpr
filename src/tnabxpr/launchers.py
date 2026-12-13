@@ -55,7 +55,7 @@ def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=No
     body = nova.RigidBody(type=nova.RigidBodyType.DYNAMIC,
                           material=C.ZE_ELASTIC_MATERIAL,
                           position=nova.Vector2(*pos))
-    shape = nova.ShapeFactory.circle(8)
+    shape = nova.ShapeFactory.circle(4)
     body.add_shape(shape)
     body.linear_velocity = nova.Vector2(*momentum)
     nova_update_collision_filter(body, category=category,
