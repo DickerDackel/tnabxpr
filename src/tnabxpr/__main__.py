@@ -52,9 +52,10 @@ def main():
     g.add_argument('-w', '--windowed', action='store_true', help='Run in window (rergardless of configuration)')
     cmdline.add_argument('-L', '--list-states', action='store_true', help='List of available states')
     cmdline.add_argument('-s', '--state', type=str, help='Launch directly into the given state (list with -L)')
-    opts = cmdline.parse_args(sys.argv[1:])
+    cmdline.add_argument('-n', '--nova-debug', action='store_true', help='Add bounding boxes and shape vis for nova objects')
+    G.opts = cmdline.parse_args(sys.argv[1:])
 
-    if opts.list_states:
+    if G.opts.list_states:
         print('\nAvailable states:')
         for mod in find_modules(files('tnabxpr.states')):
             print(f'    {mod}')
@@ -62,12 +63,12 @@ def main():
         raise SystemExit
 
     soundpool.enabled = C.AUDIO_ENABLE
-    if opts.audio_on: soundpool.enabled = True
-    elif opts.audio_off: soundpool.enabled = False
+    if G.opts.audio_on: soundpool.enabled = True
+    elif G.opts.audio_off: soundpool.enabled = False
 
     fullscreen = C.FULLSCREEN
-    if opts.fullscreen: fullscreen = True
-    elif opts.windowed: fullscreen = False
+    if G.opts.fullscreen: fullscreen = True
+    elif G.opts.windowed: fullscreen = False
 
     # Setup environment ------------------------------------------------
     pygame.init()
@@ -113,8 +114,8 @@ def main():
             v.set_volume(0.3)
 
     # Setup states and kick off ----------------------------------------
-    if opts.state:
-        state = import_module(f'tnabxpr.states.{opts.state}')
+    if G.opts.state:
+        state = import_module(f'tnabxpr.states.{G.opts.state}')
 
         sm = StateMachine()
         sm.add(state.State(app), None, None)
