@@ -35,6 +35,7 @@ extend_enum(cs.Comp, 'IS_LOOT')
 extend_enum(cs.Comp, 'IS_MOB')
 extend_enum(cs.Comp, 'IS_PASSTHROUGH')
 extend_enum(cs.Comp, 'IS_SQUADRON')
+extend_enum(cs.Comp, 'IS_WALL')
 extend_enum(cs.Comp, 'MARCH_COOLDOWN')
 extend_enum(cs.Comp, 'NOVA_BODY')
 extend_enum(cs.Comp, 'ORBIT_AIM')
@@ -169,7 +170,31 @@ def sys_draw_nova_aabb(eid, body, *, renderer):
 
 
 def sys_draw_nova_shape(eid, body, *, renderer):
-    print(body)
+    bkp_color = renderer.draw_color
+    renderer.draw_color = 'yellow'
+
+    anchor = body.position
+    for shape in body.iter_shapes():
+
+        if isinstance(shape, nova.shape.Circle):
+            pos = (shape.center + anchor).to_tuple()
+            draw_circle(renderer, pos, shape.radius, color='yellow')
+
+        elif isinstance(shape, nova.shape.Polygon):
+            p0 = (shape.vertices[0] + anchor).to_tuple()
+
+            for v in shape.vertices[1:]:
+                p1 = (v + anchor).to_tuple()
+                renderer.draw_line(p0, p1)
+                p0 = p1
+
+            p0 = (shape.vertices[0] + anchor).to_tuple()
+            renderer.draw_line(p0, p1)
+
+        else:
+            print(shape)
+
+    renderer.draw_color = bkp_color
 
 
 def sys_orbit_aim(eid, prsa, orbit_aim):
