@@ -20,9 +20,11 @@ from tinyecs import EntityID
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
+from tnabxpr.types import Entity
 from tnabxpr.utils import draw_circle
 
 
+extend_enum(cs.Comp, 'AIM_DIRECTION')
 extend_enum(cs.Comp, 'BLINK_TEXT')
 extend_enum(cs.Comp, 'CATCHABLE')
 extend_enum(cs.Comp, 'CIRCLE')
@@ -260,3 +262,9 @@ def sys_shake(eid, shake, prsa):
 
     angle = glm.two_pi() * random()
     prsa.offset = glm.rotate(vec2(shake.distance), angle)
+
+
+def sys_aim_angle(eid, aim_direction, *, dt):
+    delta = G.mr.x * C.MOUSE_SPEED_SCALE
+    angle = (aim_direction + delta + 180) % 360 - 180
+    ecs.update_component(eid, cs.Comp.AIM_DIRECTION, angle)

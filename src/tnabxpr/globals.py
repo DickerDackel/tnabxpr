@@ -3,8 +3,9 @@ opts = None
 
 renderer = None
 
-# Mouse pos, mouse buttons, pressed keys, set in statetemplate.dispatch_event
+# Mouse pos, mouse rel, mouse buttons, pressed keys, set in statetemplate.dispatch_event
 mp = None
+mr = None
 mb = None
 keys = None
 

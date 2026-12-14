@@ -24,10 +24,9 @@ import tnabxpr.compsys as tcs
 import tnabxpr.config as C
 import tnabxpr.globals as G
 
-from tnabxpr.launchers import (mk_aim, mk_ball, mk_ball_slot, mk_cardstack,
-                               mk_crosshair, mk_loot_drop, mk_mob_drop,
-                               mk_passthrough_ball, mk_player, mk_playfield,
-                               mk_shaker)
+from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
+                               mk_loot_drop, mk_mob_drop, mk_passthrough_ball,
+                               mk_player, mk_playfield, mk_shaker)
 from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova, nv_move_towards
 from tnabxpr.utils import add_followup, draw_circle
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
@@ -102,17 +101,12 @@ def setup_nova(space, grid):
 
 class State(_StateTemplate):
     def __init__(self, app):
-        self.app = app
-        self.crond = CronD()
+        super().__init__(app)
 
         self.grid_playfield = GridLayout.from_cells(C.COLUMNS, C.ROWS, C.TILESIZE)
         self.grid_playfield.center = self.app.logical_rect.center
 
         self.grid_screen = GridLayout.from_cellsize(self.app.logical_rect, 16, 16)
-
-        G.keys = pygame.key.get_pressed()
-        G.mp = self.app.renderer.coordinates_from_window(pygame.mouse.get_pos())
-        G.mb = pygame.mouse.get_pressed()
 
         self.max_balls = self.available_balls = C.BALL_NO_INITIAL
         self.max_balls = 4
@@ -134,9 +128,7 @@ class State(_StateTemplate):
 
         mk_playfield(self.grid_playfield)
         mk_cardstack(self.grid_screen(30, 18).center)
-        mk_crosshair(G.mp)
         mk_player(C.PLAYER_INITIAL_POS, self.grid_playfield.canvas)
-        # mk_aim(Entity.PLAYER, Entity.CROSSHAIR, eid=Entity.AIM)
 
         self.cd_march = Cooldown(C.MOB_MARCH_COOLDOWN)
 
@@ -176,6 +168,9 @@ class State(_StateTemplate):
 
     def run_domains(self, dt):
         ecs.run_domain(ECSDomains.GLOBAL, mouse=G.mp)
+
+        ecs.run_system(tcs.sys_aim_angle, cs.Comp.AIM_DIRECTION, dt=dt)
+
         if not self.app.is_stacked(self):
             ecs.run_domain(ECSDomains.TIME_BASED)
         ecs.run_system(tcs.sys_catch_ball, cs.Comp.PRSA, cs.Comp.NOVA_BODY, cs.Comp.IS_BALL, player=Entity.PLAYER)
@@ -229,16 +224,14 @@ class State(_StateTemplate):
                              mask=(NovaCollisionGroup.ENEMIES
                                    | NovaCollisionGroup.OBSTACLES))
 
-        pos1 = nova.Vector2(ecs.comp_of_eid(Entity.PLAYER, cs.Comp.PRSA).pos)
-        pos2 = nova.Vector2(ecs.comp_of_eid(Entity.CROSSHAIR, cs.Comp.PRSA).pos)
-
-        if pos1 == pos2: return
-        direction = (pos2 - pos1).normalize()
+        prsa, angle = ecs.comps_of_eid(Entity.PLAYER, cs.Comp.PRSA, cs.Comp.AIM_DIRECTION)
 
         distance = total_distance = C.AIM_PREVIEW_LENGTH
         dt = 1 / (total_distance / 8)
-        v1 = pos1
-        v2 = pos1 + direction * distance
+
+        rad = glm.radians(angle)
+        v1 = nova.Vector2(prsa.pos)
+        v2 = v1 + nova.Vector2(1, 0).rotate(rad) * distance
 
         # Repeat until distance is exhausted:
         #   1. Cast a ray
@@ -251,7 +244,6 @@ class State(_StateTemplate):
         #
         # Ignore the travelled, t0, and dt shit, that's just to calculate the alpha
         while distance > 0:
-
             cast = G.space.cast_ray(v1, v2, 99, cf)
 
             travelled = total_distance - distance
@@ -344,12 +336,11 @@ class State(_StateTemplate):
         slot_prsa.alpha = 128
 
         # Then launch...
-        player_prsa = ecs.comp_of_eid(Entity.PLAYER, cs.Comp.PRSA)
+        prsa, angle = ecs.comps_of_eid(Entity.PLAYER, cs.Comp.PRSA, cs.Comp.AIM_DIRECTION)
 
-        delta = G.mp - player_prsa.pos
-        if glm.length(delta) == 0:
-            return
-        momentum = glm.normalize(delta) * C.BALL_SPEED_INITIAL
+        # rad = glm.radians(angle)
+        rad = glm.radians(angle)
+        momentum = glm.rotate(vec2(1, 0), rad) * C.BALL_SPEED_INITIAL
 
         # Also put the ball back into the pool.
         def cleanup_ballcount(eid):
@@ -358,9 +349,9 @@ class State(_StateTemplate):
 
         self.balls_fired += 1
         if choice((0, 1)):
-            eid = mk_passthrough_ball(player_prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
+            eid = mk_passthrough_ball(prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
         else:
-            eid = mk_ball(player_prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
+            eid = mk_ball(prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
         add_followup(eid, cleanup_ballcount)
 
     def collision(self, space, event, user_arg):

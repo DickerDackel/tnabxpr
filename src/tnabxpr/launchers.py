@@ -456,6 +456,7 @@ def mk_player(pos, grid) -> ecs.EntityID:
     eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, layer=SpriteLayer.PLAYER, eid=Entity.PLAYER)
     ecs.add_component(eid, cs.Comp.WORLD, grid)
     ecs.add_component(eid, cs.Comp.CIRCLE, circle)
+    ecs.add_component(eid, cs.Comp.AIM_DIRECTION, cs.angle_from_degrees(-90))
 
     return eid
 
@@ -506,6 +507,6 @@ def mk_shaker(eid):
     """
 
     prsa = ecs.comp_of_eid(eid, cs.Comp.PRSA)
-    shake = tcs.Shake(anchor=prsa.pos, distance=0.75, duration=Cooldown(0.5))
+    shake = tcs.Shake(distance=0.75, duration=Cooldown(0.5))
 
     ecs.add_component(eid, cs.Comp.SHAKE, shake)

@@ -111,7 +111,8 @@ class _StateTemplate(GameState):
         elif e.type == pygame.MOUSEBUTTONUP:
             ...
 
-        G.mp = self.app.renderer.coordinates_from_window(pygame.mouse.get_pos())
+        G.mp = vec2(self.app.renderer.coordinates_from_window(pygame.mouse.get_pos()))
+        G.mr = vec2(pygame.mouse.get_rel())
         G.mb = pygame.mouse.get_pressed()
         G.keys = pygame.key.get_pressed()
 

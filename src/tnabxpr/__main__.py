@@ -73,17 +73,18 @@ def main():
     # Setup environment ------------------------------------------------
     pygame.init()
 
-    w = pygame.Window(size=C.WINDOW.size, position=pygame.WINDOWPOS_CENTERED, mouse_grabbed=True, mouse_focus=True, fullscreen=fullscreen)
+    w = pygame.Window(size=C.WINDOW.size,
+                      position=pygame.WINDOWPOS_CENTERED,
+                      mouse_grabbed=True,
+                      mouse_focus=True,
+                      fullscreen=fullscreen)
 
     app = App(C.TITLE, window=w, resolution=C.SCREEN.size, fps=C.FPS, bgcolor=C.COLORS.background)
 
-    pygame.mouse.set_visible(False)
+    pygame.mouse.set_visible(True)
+    pygame.mouse.set_relative_mode(True)
 
     G.renderer = app.renderer
-
-    G.mb = pygame.mouse.get_pressed()
-    G.mp = pygame.mouse.get_pos()
-    G.keys = pygame.key.get_pressed()
 
     G.space = nova.Space()
     G.space.gravity = nova.Vector2()
