@@ -72,7 +72,7 @@ def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=No
     :param ball_idx: Alternative sprite
     :param eid: A fixed entity ID instead of the random uuid4
 
-    `ball_idx` is an index into `tnabxpr.config.BALLS_1BIT list
+    `ball_idx` is an index into `tnabxpr.config.BALLS_1BIT` list
 
     Adds:
         - cs.Comp.SPRITE
@@ -176,7 +176,7 @@ def mk_blast(pos,
         lerp_alpha = LerpThing(alpha_t0, alpha_t1, duration, ease=easings[ease], repeat=LTRepeat.OFF)
         lerp_scale = LerpThing(scale_t0, scale_t1, duration, ease=easings[ease], repeat=LTRepeat.OFF)
 
-        direction = glm.rotate(vec2(1, 0), glm.two_pi() * random())
+        direction = random_vector()
         distance = r_min + (r_max - r_min) * random()
         dest = LerpThing(r_min, distance, duration, ease=easings[ease], repeat=LTRepeat.OFF)
         lerp_pos = cs.LerpPosition(vec2(pos), direction, dest)
