@@ -88,7 +88,7 @@ class Title(_BaseState):
                      r_min=8, r_max=16,
                      scale_t0=0.125, scale_t1=1,
                      alpha_t0=255, alpha_t1=0,
-                     shapes=C.BLAST_SPRITES,
+                     shapes=CACHE['collection']['blasts'],
                      layer=SpriteLayer.FX_GROUND)
 
         def factory(pos, momentum):

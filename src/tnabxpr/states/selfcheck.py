@@ -40,13 +40,15 @@ class SelfCheck(_BaseState):
         prsa = cs.PRSA(pos=pos)
 
         sheet = 'tileset_legacy'
-        self.sprites = list(CACHE['atlas'][sheet])
+        sprites = list(CACHE['atlas'][sheet])
+        sprites.remove('__texture__')
 
         eid = ecs.create_entity()
         ecs.add_component(eid, cs.Comp.PRSA, prsa)
 
         def cronjob():
-            name = choice(self.sprites)
+            name = choice(sprites)
+
             sprite = cs.TSprite(CACHE['texture'][sheet], CACHE['atlas'][sheet][name], scale=6)
             ecs.add_component(eid, cs.Comp.SPRITE, sprite)
 

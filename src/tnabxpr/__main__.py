@@ -21,7 +21,7 @@ import tnabxpr.config as C
 import tnabxpr.globals as G
 import tnabxpr.states
 
-from tnabxpr.utils import load_spritesheet, load_texture
+from tnabxpr.utils import load_media, load_spritesheet, load_texture
 
 cs.register(star_import=True)
 cs.dynamics.use_radians = False
@@ -89,30 +89,8 @@ def main():
     G.space = nova.Space()
     G.space.gravity = nova.Vector2()
 
-    # Slurp assets -----------------------------------------------------
-    fname = C.ASSETS / 'tileset_legacy.png'
-    name = fname.stem
-    CACHE['texture'][name], CACHE['atlas'][name] = load_spritesheet(fname, app.renderer, 16, 17, colorkey='black')
 
-    fname = C.ASSETS / 'tilemap.png'
-    name = fname.stem
-    CACHE['texture'][name], CACHE['atlas'][name] = load_spritesheet(fname, app.renderer, 16, 17, colorkey='black')
-
-    fname = C.ASSETS / 'dickerdackel.png'
-    name = fname.stem
-    CACHE['texture'][name], CACHE['atlas'][name] = load_texture(fname, app.renderer)
-
-    fname = C.ASSETS / 'pygame-ce-logo.webp'
-    name = fname.stem
-    CACHE['texture'][name], CACHE['atlas'][name] = load_texture(fname, app.renderer)
-
-    for fname in (C.ASSETS / 'audio').glob('*.ogg'):
-        CACHE['audio'][fname.stem] = pygame.mixer.Sound(fname)
-        CACHE['audio'][fname.stem].set_volume(0.1)
-
-    for k, v in CACHE['audio'].items():
-        if k.startswith('marching') or k in {'honk'}:
-            v.set_volume(0.3)
+    load_media(C.ASSETS / 'media.lst', C.ASSETS, CACHE, app.renderer)
 
     # Setup states and kick off ----------------------------------------
     if G.opts.state:

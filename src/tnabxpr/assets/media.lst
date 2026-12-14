@@ -1,0 +1,386 @@
+#sheet   SHEET                     COLORKEY   CELL-SIZE  CELL-OFFSET
+sheet    tileset_legacy.png        black      16         1
+sheet    tilemap.png               black      16         1
+
+#image   IMAGE                     COLORKEY
+image    dickerdackel.png          -
+image    pygame-ce-logo.png        -
+
+#sprite  SHEET                     NAME       INDEX
+sprite   tilemap                   ball       776
+sprite   tilemap                   w          86
+sprite   tilemap                   a          120
+sprite   tilemap                   s          121
+sprite   tilemap                   d          122
+sprite   tilemap                   mouse      76
+sprite   tilemap                   mouse-rb   77
+
+sprite   tileset_legacy            ground     16
+sprite   tileset_legacy            wall-nw    18
+sprite   tileset_legacy            wall-n     19
+sprite   tileset_legacy            wall-ne    20
+sprite   tileset_legacy            wall-w     50
+sprite   tileset_legacy            wall-e     52
+sprite   tileset_legacy            wall-sw    82
+sprite   tileset_legacy            wall-s     83
+sprite   tileset_legacy            wall-se    84
+sprite   tileset_legacy            player     25
+sprite   tileset_legacy            mob-1      24
+sprite   tileset_legacy            mob-2      25
+sprite   tileset_legacy            mob-3      26
+sprite   tileset_legacy            mob-4      27
+sprite   tileset_legacy            mob-5      28
+sprite   tileset_legacy            mob-6      29
+sprite   tileset_legacy            mob-7      30
+sprite   tileset_legacy            mob-8      31
+sprite   tileset_legacy            mob-9      56
+sprite   tileset_legacy            mob-10     57
+sprite   tileset_legacy            mob-11     58
+sprite   tileset_legacy            mob-12     59
+sprite   tileset_legacy            mob-13     60
+sprite   tileset_legacy            mob-14     61
+sprite   tileset_legacy            mob-15     62
+sprite   tileset_legacy            mob-16     63
+sprite   tileset_legacy            mob-17     88
+sprite   tileset_legacy            mob-18     89
+sprite   tileset_legacy            mob-19     91
+sprite   tileset_legacy            mob-20     92
+sprite   tileset_legacy            mob-21     93
+sprite   tileset_legacy            mob-22     94
+sprite   tileset_legacy            mob-23     95
+sprite   tileset_legacy            mob-24     120
+sprite   tileset_legacy            mob-25     121
+sprite   tileset_legacy            mob-26     122
+sprite   tileset_legacy            mob-27     123
+sprite   tileset_legacy            mob-28     124
+sprite   tileset_legacy            mob-29     125
+sprite   tileset_legacy            mob-30     126
+sprite   tileset_legacy            mob-31     127
+sprite   tileset_legacy            mob-32     152
+sprite   tileset_legacy            mob-33     153
+sprite   tileset_legacy            mob-34     154
+sprite   tileset_legacy            mob-35     155
+sprite   tileset_legacy            mob-36     156
+sprite   tileset_legacy            mob-37     157
+sprite   tileset_legacy            mob-38     158
+sprite   tileset_legacy            mob-39     159
+sprite   tileset_legacy            mob-40     184
+sprite   tileset_legacy            mob-41     185
+sprite   tileset_legacy            mob-42     186
+sprite   tileset_legacy            mob-43     187
+sprite   tileset_legacy            mob-44     188
+sprite   tileset_legacy            mob-45     189
+sprite   tileset_legacy            mob-46     191
+sprite   tileset_legacy            mob-47     216
+sprite   tileset_legacy            mob-48     217
+sprite   tileset_legacy            mob-49     218
+sprite   tileset_legacy            mob-50     219
+sprite   tileset_legacy            mob-51     220
+sprite   tileset_legacy            mob-52     221
+sprite   tileset_legacy            mob-53     222
+sprite   tileset_legacy            mob-54     223
+sprite   tileset_legacy            mob-55     248
+sprite   tileset_legacy            mob-56     249
+sprite   tileset_legacy            mob-57     250
+sprite   tileset_legacy            mob-58     251
+sprite   tileset_legacy            mob-59     252
+sprite   tileset_legacy            mob-60     253
+sprite   tileset_legacy            mob-61     254
+sprite   tileset_legacy            mob-62     255
+sprite   tileset_legacy            mob-63     280
+sprite   tileset_legacy            mob-64     281
+sprite   tileset_legacy            mob-65     282
+sprite   tileset_legacy            mob-66     283
+sprite   tileset_legacy            mob-67     284
+sprite   tileset_legacy            mob-68     285
+sprite   tileset_legacy            mob-69     286
+sprite   tileset_legacy            mob-70     287
+sprite   tileset_legacy            mob-71     312
+sprite   tileset_legacy            mob-72     313
+sprite   tileset_legacy            mob-73     314
+sprite   tileset_legacy            mob-74     315
+sprite   tileset_legacy            mob-75     316
+sprite   tileset_legacy            mob-76     317
+sprite   tileset_legacy            mob-77     318
+sprite   tileset_legacy            mob-78     319
+
+sprite   tileset_legacy            blast-1    755
+sprite   tileset_legacy            blast-2    756
+sprite   tileset_legacy            blast-3    757
+
+sprite   tileset_legacy            cursor-1   467
+sprite   tileset_legacy            cursor-2   468
+sprite   tileset_legacy            cursor-3   469
+sprite   tileset_legacy            cursor-4   470
+sprite   tileset_legacy            cursor-5   471
+sprite   tileset_legacy            cursor-6   472
+sprite   tileset_legacy            cursor-7   473
+sprite   tileset_legacy            cursor-8   474
+sprite   tileset_legacy            cursor-9   475
+sprite   tileset_legacy            cursor-10  476
+sprite   tileset_legacy            cursor-11  477
+sprite   tileset_legacy            cursor-12  478
+sprite   tileset_legacy            cursor-13  479
+
+sprite   tileset_legacy            ball-1     773
+sprite   tileset_legacy            ball-2     774
+sprite   tileset_legacy            ball-3     775
+sprite   tileset_legacy            ball-4     776
+
+sprite   tileset_legacy            card-1     532
+sprite   tileset_legacy            card-2     533
+sprite   tileset_legacy            card-3     534
+sprite   tileset_legacy            card-4     535
+sprite   tileset_legacy            card-5     536
+sprite   tileset_legacy            card-6     537
+sprite   tileset_legacy            card-7     538
+sprite   tileset_legacy            card-8     539
+sprite   tileset_legacy            card-9     540
+sprite   tileset_legacy            card-10    541
+sprite   tileset_legacy            card-11    542
+sprite   tileset_legacy            card-12    543
+sprite   tileset_legacy            card-13    564
+sprite   tileset_legacy            card-14    565
+sprite   tileset_legacy            card-15    566
+sprite   tileset_legacy            card-16    567
+sprite   tileset_legacy            card-17    568
+sprite   tileset_legacy            card-18    569
+sprite   tileset_legacy            card-19    570
+sprite   tileset_legacy            card-20    571
+sprite   tileset_legacy            card-21    572
+sprite   tileset_legacy            card-22    573
+sprite   tileset_legacy            card-23    574
+sprite   tileset_legacy            card-24    575
+sprite   tileset_legacy            card-25    596
+sprite   tileset_legacy            card-26    597
+sprite   tileset_legacy            card-27    598
+sprite   tileset_legacy            card-28    599
+sprite   tileset_legacy            card-29    600
+sprite   tileset_legacy            card-30    601
+sprite   tileset_legacy            card-31    602
+sprite   tileset_legacy            card-32    603
+sprite   tileset_legacy            card-33    604
+sprite   tileset_legacy            card-34    605
+sprite   tileset_legacy            card-35    606
+sprite   tileset_legacy            card-36    607
+sprite   tileset_legacy            card-37    628
+sprite   tileset_legacy            card-38    629
+sprite   tileset_legacy            card-39    630
+sprite   tileset_legacy            card-40    631
+sprite   tileset_legacy            card-41    632
+sprite   tileset_legacy            card-42    633
+sprite   tileset_legacy            card-43    634
+sprite   tileset_legacy            card-44    635
+sprite   tileset_legacy            card-45    636
+sprite   tileset_legacy            card-46    637
+sprite   tileset_legacy            card-47    638
+sprite   tileset_legacy            card-48    639
+
+sprite   tileset_legacy            aim        664
+
+sprite   tileset_legacy            armor-1    704
+sprite   tileset_legacy            armor-2    705
+sprite   tileset_legacy            armor-3    706
+sprite   tileset_legacy            armor-4    707
+sprite   tileset_legacy            armor-5    708
+sprite   tileset_legacy            armor-6    709
+sprite   tileset_legacy            armor-7    710
+sprite   tileset_legacy            armor-8    711
+sprite   tileset_legacy            armor-9    712
+sprite   tileset_legacy            armor-10   713
+sprite   tileset_legacy            armor-11   714
+sprite   tileset_legacy            armor-12   736
+sprite   tileset_legacy            armor-13   737
+sprite   tileset_legacy            armor-14   738
+sprite   tileset_legacy            armor-15   739
+sprite   tileset_legacy            armor-16   740
+sprite   tileset_legacy            armor-17   741
+sprite   tileset_legacy            armor-18   742
+sprite   tileset_legacy            armor-19   743
+sprite   tileset_legacy            armor-20   744
+sprite   tileset_legacy            armor-21   745
+sprite   tileset_legacy            armor-22   746
+sprite   tileset_legacy            armor-23   805
+sprite   tileset_legacy            armor-24   806
+sprite   tileset_legacy            armor-25   807
+sprite   tileset_legacy            armor-26   808
+sprite   tileset_legacy            armor-27   837
+sprite   tileset_legacy            armor-28   838
+sprite   tileset_legacy            armor-29   839
+sprite   tileset_legacy            armor-30   840
+
+sprite   tileset_legacy            melee-1    768
+sprite   tileset_legacy            melee-2    769
+sprite   tileset_legacy            melee-3    770
+sprite   tileset_legacy            melee-4    771
+sprite   tileset_legacy            melee-5    772
+sprite   tileset_legacy            melee-6    800
+sprite   tileset_legacy            melee-7    801
+sprite   tileset_legacy            melee-8    802
+sprite   tileset_legacy            melee-9    803
+sprite   tileset_legacy            melee-10   804
+sprite   tileset_legacy            melee-11   832
+sprite   tileset_legacy            melee-12   833
+sprite   tileset_legacy            melee-13   834
+sprite   tileset_legacy            melee-14   835
+sprite   tileset_legacy            melee-15   836
+sprite   tileset_legacy            melee-16   864
+sprite   tileset_legacy            melee-17   865
+sprite   tileset_legacy            melee-18   866
+sprite   tileset_legacy            melee-19   867
+sprite   tileset_legacy            melee-20   868
+sprite   tileset_legacy            melee-21   896
+sprite   tileset_legacy            melee-22   897
+sprite   tileset_legacy            melee-23   898
+sprite   tileset_legacy            melee-24   899
+sprite   tileset_legacy            melee-25   900
+sprite   tileset_legacy            melee-26   928
+sprite   tileset_legacy            melee-27   929
+sprite   tileset_legacy            melee-28   930
+sprite   tileset_legacy            melee-29   931
+sprite   tileset_legacy            melee-30   932
+sprite   tileset_legacy            melee-31   933
+sprite   tileset_legacy            melee-32   934
+sprite   tileset_legacy            melee-33   935
+sprite   tileset_legacy            melee-34   936
+sprite   tileset_legacy            melee-35   937
+sprite   tileset_legacy            melee-36   938
+sprite   tileset_legacy            melee-37   960
+sprite   tileset_legacy            melee-38   961
+sprite   tileset_legacy            melee-39   962
+sprite   tileset_legacy            melee-40   963
+sprite   tileset_legacy            melee-41   964
+sprite   tileset_legacy            melee-42   965
+sprite   tileset_legacy            melee-43   966
+sprite   tileset_legacy            melee-44   967
+sprite   tileset_legacy            melee-45   968
+sprite   tileset_legacy            melee-46   969
+sprite   tileset_legacy            melee-47   970
+sprite   tileset_legacy            melee-48   992
+sprite   tileset_legacy            melee-49   993
+sprite   tileset_legacy            melee-50   994
+sprite   tileset_legacy            melee-51   995
+sprite   tileset_legacy            melee-52   996
+
+sprite   tileset_legacy            range-1    869
+sprite   tileset_legacy            range-2    870
+sprite   tileset_legacy            range-3    871
+sprite   tileset_legacy            range-4    872
+sprite   tileset_legacy            range-5    873
+sprite   tileset_legacy            range-6    901
+sprite   tileset_legacy            range-7    902
+sprite   tileset_legacy            range-8    903
+sprite   tileset_legacy            range-9    904
+sprite   tileset_legacy            range-10   905
+sprite   tileset_legacy            range-11   906
+sprite   tileset_legacy            range-12   997
+sprite   tileset_legacy            range-13   998
+sprite   tileset_legacy            range-14   999
+sprite   tileset_legacy            range-15   1000
+sprite   tileset_legacy            range-16   1001
+sprite   tileset_legacy            range-17   1002
+sprite   tileset_legacy            range-18   1003
+
+sprite   tileset_legacy            score-1    150
+sprite   tileset_legacy            score-2    151
+sprite   tileset_legacy            score-3    179
+sprite   tileset_legacy            score-4    180
+sprite   tileset_legacy            score-5    720
+sprite   tileset_legacy            score-6    721
+sprite   tileset_legacy            score-7    722
+sprite   tileset_legacy            score-8    779
+sprite   tileset_legacy            score-9    780
+sprite   tileset_legacy            score-10   809
+sprite   tileset_legacy            score-11   841
+sprite   tileset_legacy            score-12   842
+sprite   tileset_legacy            score-13   843
+sprite   tileset_legacy            score-14   844
+sprite   tileset_legacy            score-15   845
+sprite   tileset_legacy            score-16   846
+sprite   tileset_legacy            score-17   847
+sprite   tileset_legacy            score-18   917
+
+sprite   tileset_legacy            poison-1   417
+sprite   tileset_legacy            poison-2   448
+sprite   tileset_legacy            poison-3   449
+sprite   tileset_legacy            poison-4   450
+sprite   tileset_legacy            poison-5   480
+sprite   tileset_legacy            poison-6   481
+sprite   tileset_legacy            poison-7   758
+sprite   tileset_legacy            poison-8   784
+sprite   tileset_legacy            poison-9   785
+sprite   tileset_legacy            poison-10  786
+
+sprite   tileset_legacy            health-1   727
+sprite   tileset_legacy            health-2   728
+sprite   tileset_legacy            health-3   729
+sprite   tileset_legacy            health-4   730
+sprite   tileset_legacy            health-5   816
+sprite   tileset_legacy            health-6   817
+sprite   tileset_legacy            health-7   818
+sprite   tileset_legacy            health-8   848
+sprite   tileset_legacy            health-9   849
+sprite   tileset_legacy            health-10  850
+sprite   tileset_legacy            health-11  912
+sprite   tileset_legacy            health-12  913
+sprite   tileset_legacy            health-13  914
+sprite   tileset_legacy            health-14  944
+sprite   tileset_legacy            health-15  945
+
+audio    audio/ball-wall.ogg       -
+audio    audio/car-breaks.ogg      -
+audio    audio/cry-of-pain.ogg     -
+audio    audio/explosion.ogg       -
+audio    audio/fire.ogg            -
+audio    audio/hit.ogg             -
+audio    audio/honk.ogg            -
+audio    audio/marching-001.ogg    0.3
+audio    audio/marching-002.ogg    0.3
+audio    audio/marching-003.ogg    0.3
+audio    audio/marching-004.ogg    0.3
+audio    audio/marching-005.ogg    0.3
+audio    audio/marching-006.ogg    0.3
+audio    audio/marching-007.ogg    0.3
+audio    audio/marching-008.ogg    0.3
+audio    audio/marching-009.ogg    0.3
+audio    audio/marching-010.ogg    0.3
+audio    audio/marching-011.ogg    0.3
+audio    audio/marching-012.ogg    0.3
+audio    audio/marching-013.ogg    0.3
+audio    audio/marching-014.ogg    0.3
+audio    audio/marching-015.ogg    0.3
+audio    audio/marching-016.ogg    0.3
+audio    audio/marching-017.ogg    0.3
+audio    audio/marching-018.ogg    0.3
+audio    audio/marching-019.ogg    0.3
+audio    audio/marching-020.ogg    0.3
+audio    audio/marching-021.ogg    0.3
+audio    audio/marching-022.ogg    0.3
+audio    audio/marching-023.ogg    0.3
+audio    audio/marching-024.ogg    0.3
+audio    audio/marching-025.ogg    0.3
+audio    audio/marching-026.ogg    0.3
+audio    audio/marching-027.ogg    0.3
+audio    audio/marching-028.ogg    0.3
+audio    audio/marching-029.ogg    0.3
+audio    audio/marching-030.ogg    0.3
+audio    audio/mob-drop.ogg        -
+audio    audio/pickup-loot.ogg     -
+audio    audio/pickup-upgrade.ogg  -
+audio    audio/player-hit.ogg      -
+audio    audio/wilhelm-scream.ogg  -
+
+collection  health    health-1 health-2 health-3 health-4 health-5 health-6 health-7 health-8 health-9 health-10 health-11 health-12 health-13 health-14 health-15
+collection  walls     wall-nw wall-n wall-ne wall-w wall-e wall-sw wall-s wall-se
+collection  mobs      mob-1 mob-2 mob-3 mob-4 mob-5 mob-6 mob-7 mob-8 mob-9 mob-10 mob-11 mob-12 mob-13 mob-14 mob-15 mob-16 mob-17 mob-18 mob-19 mob-20 mob-21 mob-22 mob-23 mob-24 mob-25 mob-26 mob-27 mob-28 mob-29 mob-30 mob-31 mob-32 mob-33 mob-34 mob-35 mob-36 mob-37 mob-38 mob-39 mob-40 mob-41 mob-42 mob-43 mob-44 mob-45 mob-46 mob-47 mob-48 mob-49 mob-50 mob-51 mob-52 mob-53 mob-54 mob-55 mob-56 mob-57 mob-58 mob-59 mob-60 mob-61 mob-62 mob-63 mob-64 mob-65 mob-66 mob-67 mob-68 mob-69 mob-70 mob-71 mob-72 mob-73 mob-74 mob-75 mob-76 mob-77 mob-78
+collection  blasts    blast-1 blast-2 blast-3
+collection  cursors   cursor-1 cursor-2 cursor-3 cursor-4 cursor-5 cursor-6 cursor-7 cursor-8 cursor-9 cursor-10 cursor-11 cursor-12 cursor-13
+collection  balls     ball-1 ball-2 ball-3 ball-4
+collection  cards     card-1 card-2 card-3 card-4 card-5 card-6 card-7 card-8 card-9 card-10 card-11 card-12 card-13 card-14 card-15 card-16 card-17 card-18 card-19 card-20 card-21 card-22 card-23 card-24 card-25 card-26 card-27 card-28 card-29 card-30 card-31 card-32 card-33 card-34 card-35 card-36 card-37 card-38 card-39 card-40 card-41 card-42 card-43 card-44 card-45 card-46 card-47 card-48
+collection  armor     armor-1 armor-2 armor-3 armor-4 armor-5 armor-6 armor-7 armor-8 armor-9 armor-10 armor-11 armor-12 armor-13 armor-14 armor-15 armor-16 armor-17 armor-18 armor-19 armor-20 armor-21 armor-22 armor-23 armor-24 armor-25 armor-26 armor-27 armor-28 armor-29 armor-30
+collection  melee     melee-1 melee-2 melee-3 melee-4 melee-5 melee-6 melee-7 melee-8 melee-9 melee-10 melee-11 melee-12 melee-13 melee-14 melee-15 melee-16 melee-17 melee-18 melee-19 melee-20 melee-21 melee-22 melee-23 melee-24 melee-25 melee-26 melee-27 melee-28 melee-29 melee-30 melee-31 melee-32 melee-33 melee-34 melee-35 melee-36 melee-37 melee-38 melee-39 melee-40 melee-41 melee-42 melee-43 melee-44 melee-45 melee-46 melee-47 melee-48 melee-49 melee-50 melee-51 melee-52
+collection  range     range-1 range-2 range-3 range-4 range-5 range-6 range-7 range-8 range-9 range-10 range-11 range-12 range-13 range-14 range-15 range-16 range-17 range-18
+collection  score     score-1 score-2 score-3 score-4 score-5 score-6 score-7 score-8 score-9 score-10 score-11 score-12 score-13 score-14 score-15 score-16 score-17 score-18
+collection  poison    poison-1 poison-2 poison-3 poison-4 poison-5 poison-6 poison-7 poison-8 poison-9 poison-10
+collection  health    health-1 health-2 health-3 health-4 health-5 health-6 health-7 health-8 health-9 health-10 health-11 health-12 health-13 health-14 health-15
+collection  marching  marching-001 marching-002 marching-003 marching-004 marching-005 marching-006 marching-007 marching-008 marching-009 marching-010 marching-011 marching-012 marching-013 marching-014 marching-015 marching-016 marching-017 marching-018 marching-019 marching-020 marching-021 marching-022 marching-023 marching-024 marching-025 marching-026 marching-027 marching-028 marching-029 marching-030

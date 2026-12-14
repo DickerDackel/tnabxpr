@@ -204,7 +204,7 @@ class State(_StateTemplate):
 
     def draw_shot_preview(self):
         texture = CACHE['texture']['tilemap']
-        srcrect = CACHE['atlas']['tilemap']['776']
+        srcrect = CACHE['atlas']['tilemap']['ball']
 
         def ball_trail(v1, v2, t0, dt):
             distance = int((v2 - v1).len())
@@ -244,7 +244,7 @@ class State(_StateTemplate):
         #
         # Ignore the travelled, t0, and dt shit, that's just to calculate the alpha
         while distance > 0:
-            cast = G.space.cast_ray(v1, v2, 99, cf)
+            cast = G.space.cast_ray(v1, v2, cf)
 
             travelled = total_distance - distance
             t0 = travelled / total_distance

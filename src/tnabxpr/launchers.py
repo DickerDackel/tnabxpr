@@ -101,7 +101,7 @@ def mk_ball(pos, momentum, category=NovaCollisionGroup.BALLS, ball_idx=0, eid=No
 
     lifetime = Cooldown(5)
 
-    eid = mk_base_sprite('tileset_legacy', C.BALLS_1BIT[ball_idx], pos, eid=eid, layer=SpriteLayer.BULLETS, scale=0.5)
+    eid = mk_base_sprite('tileset_legacy', CACHE['collection']['balls'][ball_idx], pos, eid=eid, layer=SpriteLayer.BULLETS, scale=0.5)
     ecs.add_component(eid, cs.Comp.IS_BALL, True)
     ecs.add_component(eid, cs.Comp.FOLLOWUP, remove_entity_from_nova)
     ecs.add_component(eid, cs.Comp.HEALTH, C.BALL_HEALTH_INITIAL)
@@ -134,7 +134,7 @@ def mk_ball_slot(pos):
     Runs `tnabxpr.launchers.mk_base_sprite`.
     """
 
-    return mk_base_sprite('tileset_legacy', C.BALLS_1BIT[0], pos, layer=SpriteLayer.HUD, scale=0.5)
+    return mk_base_sprite('tileset_legacy', CACHE['collection']['balls'][0], pos, layer=SpriteLayer.HUD, scale=0.5)
 
 
 def mk_blast(pos,
@@ -254,7 +254,7 @@ def mk_cardstack(pos):
 
     offset = vec2(5, 2)
     pos = vec2(pos)
-    card = '532'
+    card = CACHE['collection']['cards'][0]
 
     for i in range(3, 0, -1):
         mk_base_sprite('tileset_legacy', card, pos + i * offset, layer=SpriteLayer.HUD, scale=2)
@@ -274,7 +274,7 @@ def mk_loot_drop(pos, target, amount):
     bullet_source = pe.BulletSource(randint(3, 5), ring, heartbeat, max_emits=amount)
 
     def factory(pos, momentum):
-        card = choice(C.CARDS)
+        card = choice(CACHE['collection']['cards'])
         momentum *= 150 + random() * 100
         # momentum *= 10
         lerp_angle = LerpThing(0, 360, 0.75, repeat=LTRepeat.LOOP)
@@ -314,7 +314,7 @@ def mk_explosion(pos):
              r_min=8, r_max=16,
              scale_t0=0.125, scale_t1=0.5,
              alpha_t0=255, alpha_t1=64,
-             shapes=C.BLAST_SPRITES,
+             shapes=CACHE['collection']['blasts'],
              layer=SpriteLayer.FX_GROUND)
 
 
@@ -389,7 +389,7 @@ def mk_mob_impact(pos):
 
     mk_blast(pos,
              duration=1,
-             shapes=C.BLAST_SPRITES,
+             shapes=CACHE['collection']['blasts'],
              scale_t0=0.25, scale_t1=2,
              r_min=16, r_max=32,
              layer=SpriteLayer.FX_GROUND)
@@ -419,7 +419,7 @@ def mk_mob_drop(pos, mob_id=None):
     lifetime = Cooldown(DROP_DURATION)
 
     if mob_id is None:
-        mob_id = choice(C.MOBS_1BIT)
+        mob_id = choice(CACHE['collection']['mobs'])
 
     def followup(eid):
         prsa, sprite = ecs.comps_of_eid(eid, cs.Comp.PRSA, cs.Comp.SPRITE)
@@ -453,7 +453,7 @@ def mk_player(pos, grid) -> ecs.EntityID:
 
     circle = tcs.Circle(C.PLAYER_AIM_RADIUS, 'grey40', dashed=True)
 
-    eid = mk_base_sprite('tileset_legacy', C.MOBS_1BIT[1], pos, layer=SpriteLayer.PLAYER, eid=Entity.PLAYER)
+    eid = mk_base_sprite('tileset_legacy', 'player', pos, layer=SpriteLayer.PLAYER, eid=Entity.PLAYER)
     ecs.add_component(eid, cs.Comp.WORLD, grid)
     ecs.add_component(eid, cs.Comp.CIRCLE, circle)
     ecs.add_component(eid, cs.Comp.AIM_DIRECTION, cs.angle_from_degrees(-90))
@@ -480,22 +480,22 @@ def mk_playfield(grid):
     The circle visualizes the catch radius for balls.
 
     """
-    mk_base_sprite('tileset_legacy', C.WALLS['nw'], grid(0, 0).center, layer=SpriteLayer.GROUND)
-    mk_base_sprite('tileset_legacy', C.WALLS['sw'], grid(0, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
-    mk_base_sprite('tileset_legacy', C.WALLS['ne'], grid(C.COLUMNS - 1, 0).center, layer=SpriteLayer.GROUND)
-    mk_base_sprite('tileset_legacy', C.WALLS['se'], grid(C.COLUMNS - 1, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
+    mk_base_sprite('tileset_legacy', 'wall-nw', grid(0, 0).center, layer=SpriteLayer.GROUND)
+    mk_base_sprite('tileset_legacy', 'wall-sw', grid(0, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
+    mk_base_sprite('tileset_legacy', 'wall-ne', grid(C.COLUMNS - 1, 0).center, layer=SpriteLayer.GROUND)
+    mk_base_sprite('tileset_legacy', 'wall-se', grid(C.COLUMNS - 1, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
 
     for x in range(1, C.COLUMNS - 1):
-        mk_base_sprite('tileset_legacy', C.WALLS['n'], grid(x, 0).center, layer=SpriteLayer.GROUND)
-        mk_base_sprite('tileset_legacy', C.WALLS['s'], grid(x, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
+        mk_base_sprite('tileset_legacy', 'wall-n', grid(x, 0).center, layer=SpriteLayer.GROUND)
+        mk_base_sprite('tileset_legacy', 'wall-s', grid(x, C.ROWS - 1).center, layer=SpriteLayer.GROUND)
 
     for y in range(1, C.ROWS - 1):
-        mk_base_sprite('tileset_legacy', C.WALLS['w'], grid(0, y).center, layer=SpriteLayer.GROUND)
-        mk_base_sprite('tileset_legacy', C.WALLS['e'], grid(C.COLUMNS - 1, y).center, layer=SpriteLayer.GROUND)
+        mk_base_sprite('tileset_legacy', 'wall-w', grid(0, y).center, layer=SpriteLayer.GROUND)
+        mk_base_sprite('tileset_legacy', 'wall-e', grid(C.COLUMNS - 1, y).center, layer=SpriteLayer.GROUND)
 
     for y in range(1, C.ROWS - 1):
         for x in range(1, C.COLUMNS - 1):
-            mk_base_sprite('tileset_legacy', '16', grid(x, y).center, layer=SpriteLayer.GROUND)
+            mk_base_sprite('tileset_legacy', 'ground', grid(x, y).center, layer=SpriteLayer.GROUND)
 
 def mk_shaker(eid):
     """Add a shake effect to an existing entity.

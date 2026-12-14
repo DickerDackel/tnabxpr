@@ -29,28 +29,28 @@ class Instructions(_BaseState):
         mk_text_label(f'{"Move player":<20}', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
         pos = vec2(self.layout(1, 4).midright) + vec2(0, -8)
-        mk_base_sprite('tilemap', '86', pos)
+        mk_base_sprite('tilemap', 'w', pos)
 
         pos += vec2(-16, 16)
-        mk_base_sprite('tilemap', '120', pos)
+        mk_base_sprite('tilemap', 'a', pos)
 
         pos[0] += 16
-        mk_base_sprite('tilemap', '121', pos)
+        mk_base_sprite('tilemap', 's', pos)
 
         pos[0] += 16
-        mk_base_sprite('tilemap', '122', pos)
+        mk_base_sprite('tilemap', 'd', pos)
 
         pos = self.layout(1, 5).midleft
         mk_text_label(f'{"Move crosshair":<20}', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
         pos = list(self.layout(1, 5).midright)
-        mk_base_sprite('tilemap', '76', pos)
+        mk_base_sprite('tilemap', 'mouse', pos)
 
         pos = self.layout(1, 6).midleft
         mk_text_label(f'{"Fire ball":<20}', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
         pos = list(self.layout(1, 6).midright)
-        mk_base_sprite('tilemap', '77', pos)
+        mk_base_sprite('tilemap', 'mouse-rb', pos)
 
         pos = self.layout(1, 7).midbottom
         mk_text_label('Catch balls by getting close to them', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)

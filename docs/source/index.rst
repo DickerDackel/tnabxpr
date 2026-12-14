@@ -22,6 +22,7 @@ Table of contents
    systems
    types-and-enums
    launchers
+   utils
    GDD
 
 .. contents::
