@@ -121,6 +121,8 @@ def main():
         walker = sm.walker()
 
     app.run(walker)
+    for k, v in app.profiler.items():
+        print(f'{k:10s}: {v.avg=:10.5f}  {v.min=:10.5f}  {v.max=:10.5f}  {v.sma=:10.5f}  {v.latest=:10.5f}')
 
 
 if __name__ == "__main__":
