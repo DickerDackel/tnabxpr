@@ -21,7 +21,7 @@ import tnabxpr.config as C
 import tnabxpr.globals as G
 import tnabxpr.states
 
-from tnabxpr.utils import load_media, load_spritesheet, load_texture
+from tnabxpr.utils import load_media
 
 cs.register(star_import=True)
 cs.dynamics.use_radians = False
