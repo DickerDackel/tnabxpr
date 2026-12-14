@@ -11,17 +11,36 @@ from ddframework.cache import Cache
 from glm import vec2
 
 
-def add_followup(eid, followup):
+def add_followup(eid, fn):
+    """Helper function to add or extend followups.
+
+    :param eid: The entity ID
+    :param fn: The callback function to add
+    """
+
     if ecs.eid_has(eid, cs.Comp.FOLLOWUP):
         # Note, set(set()) doesn't nest but flatten
         f = {ecs.comp_of_eid(eid, cs.Comp.FOLLOWUP)}
-        f.add(followup)
+        f.add(fn)
         ecs.update_component(eid, cs.Comp.FOLLOWUP, f)
     else:
-        ecs.add_component(eid, cs.Comp.FOLLOWUP, followup)
+        ecs.add_component(eid, cs.Comp.FOLLOWUP, fn)
 
 
-def draw_circle(renderer, pos, radius, color='white', steps=36, dashed=False):
+def draw_circle(renderer, center, radius, color='white', steps=36, dashed=False):
+    """Draw an sdl2 circle.
+
+    :param renderer: The renderer is required for drawing operations.
+    :param center: The center position of the circle
+    :param radius: The radius of the circle
+    :param color: An optional color, default is 'white'
+    :param steps: The number of steps in the ngon
+    :param dashed: Skip every other segment or not?
+
+    The graphical backend for sdl2 doesn't support primitive circle drawing.
+    This function creates an n-gon of `steps` segments.
+    """
+
     v = p0 = vec2(radius, 0)
     phi = 360 / steps
 
@@ -31,66 +50,59 @@ def draw_circle(renderer, pos, radius, color='white', steps=36, dashed=False):
     for i in range(steps + 1):
         p1 = glm.rotate(v, glm.radians(i * phi))
         if not dashed or dashed and i % 2:
-            renderer.draw_line(glm.round(p0 + pos), glm.round(p1 + pos))
+            renderer.draw_line(glm.round(p0 + center), glm.round(p1 + center))
         p0 = p1
 
     renderer.draw_color = bkp_color
 
 
-def load_spritesheet(fname, renderer, size, offset, colorkey=None):
-    image = pygame.image.load(fname)
-    if colorkey is not None:
-        image.set_colorkey(colorkey)
+def random_vector() -> vec2:
+    """Return a normalized vector pointing in a random direction.
 
-    texture = sdl2.Texture.from_surface(renderer, image)
+    :returns: The vector
+    """
 
-    # Kenney sheets sometimes come with a sprite size of 16 on a grid of 17, but
-    # leave that last spacing pixel away.
-    w, h = image.get_size()
-    d, m = divmod(w, offset)
-    if m:
-        d += 1
-        w = offset * d
-    d, m = divmod(h, offset)
-    if m:
-        d += 1
-        h = offset * d
-
-    steps_x = w // offset
-    steps_y = h // offset
-
-    sprites = {f'{y * steps_x + x}': pygame.Rect(x * offset, y * offset, size, size)
-               for x in range(steps_x)
-               for y in range(steps_y)}
-
-    return texture, sprites
-
-
-def load_texture(fname, *, renderer, name='__texture__', colorkey=None):
-    image = pygame.image.load(fname)
-    if colorkey is not None:
-        image.set_colorkey(colorkey)
-
-    texture = sdl2.Texture.from_surface(renderer, image)
-    atlas = {name: texture.get_rect()}
-
-    return texture, atlas
-
-
-def random_vector(min_speed, max_speed):
     angle = glm.radians(random() * 360)
-    length = min_speed + random() * (max_speed - min_speed)
-    v = glm.vec2(1, 0) * length
+    v = vec2(1, 0)
 
     return glm.rotate(v, angle)
 
 
-def sprite_from_text(txt, font, color, renderer, layer=0, eid=None):
+def sprite_from_text(txt, font, color, renderer, layer=0):
+    """Create a ``tinyecs.compsys.sdl2.TSprite`` from the given text.
+
+    :param txt: The text
+    :param font: The font to render the text in
+    :param color: The color for the text, the background will be transparent
+    :param renderer: The renderer is mandatory to convert the font surface into a texture
+    :param layer: An optional sprite layer
+    :return: The generated ``tinyecs.compsys.sdl2.TSprite``
+    """
+
     label = font.render(txt, False, color)
     texture = sdl2.Texture.from_surface(renderer, label)
     srcrect = label.get_rect()
 
     return cs.TSprite(texture, srcrect, layer=layer)
+
+
+def _load_texture(fname, colorkey, renderer):
+    """Internal helper to load an image and convert it into a texture.
+
+    :param fname: The filename to load
+    :param colorkey: An optional color key for images without alpha channel
+    :param renderer: The renderer is mandatory to convert the image into a texture
+    :returns: The texture and its rect
+    """
+
+    image = pygame.image.load(fname)
+
+    if colorkey is not None:
+        image.set_colorkey(colorkey)
+
+    texture = sdl2.Texture.from_surface(renderer, image)
+    rect = texture.get_rect()
+    return texture, rect
 
 
 def load_media(fname: str, assets: Path, cache: Cache, renderer: sdl2.Renderer) -> None:
@@ -99,17 +111,51 @@ def load_media(fname: str, assets: Path, cache: Cache, renderer: sdl2.Renderer) 
     :param fname: The list file
     :param renderer: The renderer is required to convert an image into a texture
     :returns: None
+
+    Understands the following commands in list files:
+
+    ``sheet FILENAME COLORKEY CELL-SIZE CELL-OFFSET``
+
+        - sheet: The verbatim command
+        - FILENAME: The filename of the image for the sprite sheet
+        - COLORKEY: A colorkey in case of an image without alpha channel or '-' for none
+        - CELL-SIZE: The size of a single sprite cell in pixels
+        - CELL-OFFSET: The amount of pixels between sprites on the sheet
+
+    ``image FILENAME COLORKEY``
+
+        - image: The verbatim command
+        - FILENAME: The filename of the image to load
+        - COLORKEY: A colorkey in case of an image without alpha channel or '-' for none
+
+    ``sprite SHEET NAME INDEX``
+
+        - sprite: The verbatim command
+        - SHEET: A spritesheet as loaded above with the `sheet` command
+        - NAME: The name of the sprite in the cache
+        - INDEX: The index number of the sprite on the sheet.  Use `sprite-finder`.
+
+    ``audio FILENAME VOLUME``
+
+        - audio: The verbatim command
+        - FILENAME: The name of the sound to load
+        - VOLUME: An optional volume to set for the sound or '-' to leave the default.
+
+    ``collection NAME LIST...``
+
+        - collection: The verbatim command
+        - NAME: The name of the collection
+        - LIST...: The item names that build this list.
+
+    All given filenames will have their basename without extension as cache key.
+
+    - sheets go into `cache['texture'][name]` and `cache['atlas'][name]['__texture__']`
+    - images go into `cache['texture'][name]` and `cache['atlas'][name]['0']`
+    - sprites don't store an image, only a rect in the atlas at `cache['atlas'][sheet][name]`
+    - audio files go into `cache['audio'][name]`
+    - collections go into `cache['collection'][name]`
+
     """
-
-    def _load_texture(fname, colorkey, renderer):
-        image = pygame.image.load(fname)
-
-        if colorkey is not None:
-            image.set_colorkey(colorkey)
-
-        texture = sdl2.Texture.from_surface(renderer, image)
-        rect = texture.get_rect()
-        return texture, rect
 
     with open(fname) as f:
         defs = [_.split() for _ in f.readlines()]

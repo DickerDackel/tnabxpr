@@ -1,10 +1,9 @@
 Launchers
 =========
 
-.. autofunction:: add_followup
-.. autofunction:: draw_circle
-.. autofunction:: load_spritesheet
-.. autofunction:: load_texture
-.. autofunction:: random_vector
-.. autofunction:: sprite_from_text
-.. autofunction:: load_media
+.. autofunction:: tnabxpr.utils.add_followup
+.. autofunction:: tnabxpr.utils.draw_circle
+.. autofunction:: tnabxpr.utils.random_vector
+.. autofunction:: tnabxpr.utils.sprite_from_text
+.. autofunction:: tnabxpr.utils._load_texture
+.. autofunction:: tnabxpr.utils.load_media
