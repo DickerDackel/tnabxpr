@@ -35,13 +35,14 @@ class _BaseState(_StateTemplate):
             pos = self.layout(1, 9).center
             mk_blinking_text(0.5, self.crond, 'Press <ENTER> to start', pos, C.FONTS.large, C.COLORS.default, self.app.renderer)
 
-    def dispatch_event(self, e):
-        super().dispatch_event(e)
-        if e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_SPACE:
-                raise StateExit(0)
-            elif e.key == pygame.K_RETURN and self.press_enter:
-                raise StateExit(1)
+    def dispatch_events(self, events):
+        super().dispatch_events(events)
+        for e in events:
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_SPACE:
+                    raise StateExit(0)
+                elif e.key == pygame.K_RETURN and self.press_enter:
+                    raise StateExit(1)
 
     def update(self, dt):
         if self.cd_state.cold():

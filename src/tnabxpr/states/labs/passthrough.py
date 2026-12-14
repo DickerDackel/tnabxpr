@@ -127,17 +127,19 @@ class State(_StateTemplate):
         super().restart()
         ...
 
-    def dispatch_event(self, e):
-        super().dispatch_event(e)
-        if e.type == pygame.KEYDOWN:
-            ...
-        elif e.type == pygame.MOUSEBUTTONDOWN:
-            if e.button == 1:
-                self.ball_pos = vec2(e.pos)
-            elif e.button == 3:
-                self.ball_aim = vec2(e.pos)
-        elif e.type == pygame.MOUSEBUTTONUP:
-            ...
+    def dispatch_events(self, events):
+        super().dispatch_events(events)
+
+        for e in events:
+            if e.type == pygame.KEYDOWN:
+                ...
+            elif e.type == pygame.MOUSEBUTTONDOWN:
+                if e.button == 1:
+                    self.ball_pos = vec2(e.pos)
+                elif e.button == 3:
+                    self.ball_aim = vec2(e.pos)
+            elif e.type == pygame.MOUSEBUTTONUP:
+                ...
 
     def again(self):
         for eid, (body, _) in ecs.eids_by_cids(cs.Comp.NOVA_BODY, cs.Comp.IS_BALL):

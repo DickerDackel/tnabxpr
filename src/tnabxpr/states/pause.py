@@ -25,12 +25,13 @@ class State(GameState):
     def restart(self, from_state, result):
         ...
 
-    def dispatch_event(self, e):
-        if e.type == pygame.QUIT:
-            raise StateExit(-1)
-        elif e.type == pygame.KEYDOWN:
-            if e.key in {pygame.K_ESCAPE, pygame.K_p}:
+    def dispatch_events(self, events):
+        for e in events:
+            if e.type == pygame.QUIT:
                 raise StateExit(-1)
+            elif e.type == pygame.KEYDOWN:
+                if e.key in {pygame.K_ESCAPE, pygame.K_p}:
+                    raise StateExit(-1)
 
     def update(self, dt):
         pass

@@ -95,21 +95,29 @@ class _StateTemplate(GameState):
                                  cs.sys_followup, cs.sys_kill_with_parent,
                                  cs.sys_reap)
 
+        G.mp = vec2(self.app.renderer.coordinates_from_window(pygame.mouse.get_pos()))
+        G.mr = vec2(pygame.mouse.get_rel())
+        G.mb = pygame.mouse.get_pressed()
+        G.keys = pygame.key.get_pressed()
+
+        print(f'{G.mr.x=:10.2f}  {self.app.clock.get_time():10.5f}')
+
     def restart(self, from_state, result):
         ...
 
-    def dispatch_event(self, e):
-        if e.type == pygame.QUIT:
-            raise StateExit(-1)
-        elif e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_ESCAPE:
-                raise StateExit(0)
-            elif e.key == pygame.K_q and e.mod & pygame.KMOD_CTRL:
+    def dispatch_events(self, events):
+        for e in events:
+            if e.type == pygame.QUIT:
                 raise StateExit(-1)
-        elif e.type == pygame.MOUSEBUTTONDOWN:
-            ...
-        elif e.type == pygame.MOUSEBUTTONUP:
-            ...
+            elif e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_ESCAPE:
+                    raise StateExit(0)
+                elif e.key == pygame.K_q and e.mod & pygame.KMOD_CTRL:
+                    raise StateExit(-1)
+            elif e.type == pygame.MOUSEBUTTONDOWN:
+                ...
+            elif e.type == pygame.MOUSEBUTTONUP:
+                ...
 
         G.mp = vec2(self.app.renderer.coordinates_from_window(pygame.mouse.get_pos()))
         G.mr = vec2(pygame.mouse.get_rel())
@@ -130,6 +138,7 @@ class _StateTemplate(GameState):
         ecs.run_domain(ECSDomains.LIFECYCLE)
 
     def update(self, dt):
+
         if not self.app.is_stacked(self):
             self.crond.update()
 

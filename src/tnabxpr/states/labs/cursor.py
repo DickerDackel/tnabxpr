@@ -48,14 +48,15 @@ class State(_StateTemplate):
         super().restart()
         ...
 
-    def dispatch_event(self, e):
-        super().dispatch_event(e)
-        if e.type == pygame.KEYDOWN:
-            ...
-        elif e.type == pygame.MOUSEBUTTONDOWN:
-            ...
-        elif e.type == pygame.MOUSEBUTTONUP:
-            ...
+    def dispatch_events(self, events):
+        super().dispatch_events(events)
+        for e in events:
+            if e.type == pygame.KEYDOWN:
+                ...
+            elif e.type == pygame.MOUSEBUTTONDOWN:
+                ...
+            elif e.type == pygame.MOUSEBUTTONUP:
+                ...
 
     def dispatch_state(self, dt):
         {'setup': self.phase_setup,

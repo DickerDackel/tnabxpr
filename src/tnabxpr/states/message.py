@@ -19,14 +19,15 @@ class Message(GameState):
 
         self.cooldown = Cooldown(duration)
 
-    def dispatch_event(self, e):
-        if e.type == pygame.QUIT:
-            raise StateExit(-1)
-        elif e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_ESCAPE:
+    def dispatch_events(self, events):
+        for e in events:
+            if e.type == pygame.QUIT:
                 raise StateExit(-1)
-            elif e.key == pygame.K_SPACE:
-                raise StateExit(0)
+            elif e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_ESCAPE:
+                    raise StateExit(-1)
+                elif e.key == pygame.K_SPACE:
+                    raise StateExit(0)
 
     def update(self, dt):
         if self.cooldown.cold():

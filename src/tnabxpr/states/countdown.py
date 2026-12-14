@@ -16,15 +16,16 @@ class State(GameState):
         self.numbers = iter(range(from_, -1, -1))
         self.update_label(next(self.numbers))
 
-    def dispatch_event(self, e):
-        if e.type == pygame.QUIT:
-            raise StateExit(-1)
-        elif e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_ESCAPE:
+    def dispatch_events(self, events):
+        for e in events:
+            if e.type == pygame.QUIT:
                 raise StateExit(-1)
-            elif e.key == pygame.K_SPACE:
-                self.cd_countdown.reset()
-                self.next_num()
+            elif e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_ESCAPE:
+                    raise StateExit(-1)
+                elif e.key == pygame.K_SPACE:
+                    self.cd_countdown.reset()
+                    self.next_num()
 
     def update_label(self, num):
         if num == 0:

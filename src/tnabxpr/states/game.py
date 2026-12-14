@@ -135,23 +135,16 @@ class State(_StateTemplate):
     def restart(self, from_state, result):
         unpause_all_sounds()
 
-    def dispatch_event(self, e):
-        super().dispatch_event(e)
+    def dispatch_events(self, events):
+        super().dispatch_events(events)
 
-        if e.type == pygame.KEYDOWN:
-            if e.key == pygame.K_x:  # FIXME: Debugging
-                raise StateExit(0)
-            if e.key == pygame.K_p:
-                pause_all_sounds()
-                self.app.push(Pause(self.app), StackPermissions.DRAW)
-
-        v = vec2()
-        if G.keys[pygame.K_w]: v += (0, -1)
-        if G.keys[pygame.K_s]: v += (0, 1)
-        if G.keys[pygame.K_a]: v += (-1, 0)
-        if G.keys[pygame.K_d]: v += (1, 0)
-        if glm.length(v): v = glm.normalize(v)
-        ecs.update_component(Entity.PLAYER, cs.Comp.MOMENTUM, v * C.PLAYER_SPEED)
+        for e in events:
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_x:  # FIXME: Debugging
+                    raise StateExit(0)
+                if e.key == pygame.K_p:
+                    pause_all_sounds()
+                    self.app.push(Pause(self.app), StackPermissions.DRAW)
 
     def dispatch_state(self, dt):
         if self.app.is_stacked(self):
@@ -185,6 +178,14 @@ class State(_StateTemplate):
         ecs.run_domain(ECSDomains.LIFECYCLE)
 
     def update(self, dt):
+        v = vec2()
+        if G.keys[pygame.K_w]: v += (0, -1)
+        if G.keys[pygame.K_s]: v += (0, 1)
+        if G.keys[pygame.K_a]: v += (-1, 0)
+        if G.keys[pygame.K_d]: v += (1, 0)
+        if glm.length(v): v = glm.normalize(v)
+        ecs.update_component(Entity.PLAYER, cs.Comp.MOMENTUM, v * C.PLAYER_SPEED)
+
         super().update(dt)
 
     def draw(self):
@@ -266,6 +267,7 @@ class State(_StateTemplate):
             distance -= actual_length
 
             ball_trail(v1, v2, t0, dt)
+
 
             reflect = (v2 - v1).normalize().reflect(normal)
 
