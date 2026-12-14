@@ -15,6 +15,10 @@ tinyecs-compsys-sdl2.git
 tinyecs-compsys-patternengine.git
 nova-physics-python.git
 
+x.py
+y.py
+xyzzy*
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
