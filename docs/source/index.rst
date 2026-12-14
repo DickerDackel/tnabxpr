@@ -11,6 +11,8 @@ Links
 - `tinyecs compsys sdl2 docs <https://tinyecs-compsys-sdl2.readthedocs.io>`_
 - `tinyecs compsys patternengine docs <https://tinyecs-compsys-patternengine.readthedocs.io>`_
 - `patternengine docs <https://patternengine.readthedocs.io>`_
+- `nova physics docs <https://nova-physics.readthedocs.io/>`_
+- `pyglm <https://github.com/Zuzu-Typ/PyGLM/blob/master/wiki/function-reference/README.md>`_
 
 Table of contents
 -----------------
