@@ -54,8 +54,8 @@ ZE_ELASTIC_MATERIAL = nova.Material(restitution=1.0, friction=0.0)
 
 pygame.font.init()
 
-# basefont = ASSETS / 'DSEG14Classic-Regular.ttf'
-basefont = ASSETS / 'Kenney Mini Square Mono.ttf'
+# basefont = ASSETS / 'fonts' / 'DSEG14Classic-Regular.ttf'
+basefont = ASSETS / 'fonts' / 'Kenney Mini Square Mono.ttf'
 FONTS = SimpleNamespace(
     tiny=pygame.font.Font(basefont, 6),
     small=pygame.font.Font(basefont, 8),
