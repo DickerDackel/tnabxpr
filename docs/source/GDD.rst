@@ -18,9 +18,15 @@ bottom.  If they reach the bottom, the player loses.
 Once all mobs are destroyed, the game progresses to the next wave, with
 increasing difficulty.
 
-The game is written in python using pygame-ce.  It features tinyecs as the
-basic driver for the game, particle effects from patternengine, and game art
-from kenney.nl.
+The game is written in python using `pygame-ce`_.  The physics are managed by
+`Nova Physics`_ It features `tinyecs`_ as the basic driver for the game,
+particle effects from `patternengine`_, and game art from `kenney.nl`_.
+
+.. _pygame-ce: https://pyga.me
+.. _Nova Physics: https://github.com/kadir014/nova-physics
+.. _tinyecs: https://github.com/dickerdackel/tinyecs
+.. _patternengine: https://github.com/dickerdackel/patternengine
+.. _kenney.nl: https://kenney.nl
 
 Gimmick
 -------
@@ -65,6 +71,7 @@ Hero Mobs
     * Shoot aimed at player
 
   * Heal normal mobs
+  * ...
 
 War Machines
 ^^^^^^^^^^^^
@@ -72,8 +79,8 @@ War Machines
 * War machines will drop between mobs, being protected by them, and able to
   shoot over their heads.
 * Damage from war machine projectiles is much higher.
-* Projectiles from war machines impact an area rather than a direct hit.
-* War machines have more health than mobs.
+* Some projectiles from war machines impact an area rather than a direct hit.
+* War machines have more health and armor than mobs.
 
 Side Turrets
 ^^^^^^^^^^^^
@@ -123,3 +130,6 @@ Game Loop
   cards they captured during a previous level to enhance or modify their
   skills for the upcoming level.
 * Then the game loop repeats until all levels are exhausted.
+
+  * Alternatively, come up with a method to rendomly generate levels with
+    increasing difficulty, but solvable and keep progressing infinitely?
