@@ -45,6 +45,23 @@ Player
   removing health.
 * Once health has run out, the level is lost.
 
+Player Upgrades
+^^^^^^^^^^^^^^^
+
+* Cumulative
+  * Speed ups
+  * Ball power up
+
+* Addons
+  * Defensive canons
+  * Traps
+    * Explosives
+    * Burn
+    * Poison cloud
+    * Magnets
+    * Catapults
+    * ...
+
 Mobs
 ^^^^
 
@@ -133,3 +150,9 @@ Game Loop
 
   * Alternatively, come up with a method to rendomly generate levels with
     increasing difficulty, but solvable and keep progressing infinitely?
+
+Credits
+-------
+
+* LucySir for discussions, game ideas, the Nova Physics engine
+
