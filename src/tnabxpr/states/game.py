@@ -25,8 +25,8 @@ import tnabxpr.config as C
 import tnabxpr.globals as G
 
 from tnabxpr.launchers import (mk_ball, mk_ball_slot, mk_cardstack,
-                               mk_loot_drop, mk_mob_drop, mk_passthrough_ball,
-                               mk_player, mk_playfield, mk_shaker)
+                               mk_loot_drop, mk_mob_drop, mk_player,
+                               mk_playfield, mk_shaker)
 from tnabxpr.novahelpers import nova_update_collision_filter, remove_entity_from_nova, nv_move_towards
 from tnabxpr.utils import add_followup, draw_circle
 from tnabxpr.types import ECSDomains, Entity, NovaCollisionGroup, SpriteLayer
@@ -350,10 +350,7 @@ class State(_StateTemplate):
             self.available_balls += 1
 
         self.balls_fired += 1
-        if choice((0, 1)):
-            eid = mk_passthrough_ball(prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
-        else:
-            eid = mk_ball(prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
+        eid = mk_ball(prsa.pos, momentum, eid=f'ball-{self.balls_fired}')
         add_followup(eid, cleanup_ballcount)
 
     def collision(self, space, event, user_arg):
