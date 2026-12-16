@@ -49,12 +49,15 @@ Player Upgrades
 ^^^^^^^^^^^^^^^
 
 * Cumulative
+
   * Speed ups
   * Ball power up
 
 * Addons
+
   * Defensive canons
   * Traps
+
     * Explosives
     * Burn
     * Poison cloud
@@ -70,6 +73,7 @@ Mobs
 * Once they reach the bottom, the current round of the game is lost.
 * Mobs can come with various strengths and boons which increase with progress
   of the game
+
   * Health will be reduced by ball hits
   * Armor will reduce damage from ball hits and also take damage itself
   * Mobs can fire projectiles in various patterns, aimed, directional, and random.  Bullet hell patterns might be an option (FIXME).
@@ -77,6 +81,7 @@ Mobs
 Hero Mobs
 ^^^^^^^^^
 
+* Hero mobs are usually bigger
 * Hero mobs can have different movement patterns
 
   * Dodge
