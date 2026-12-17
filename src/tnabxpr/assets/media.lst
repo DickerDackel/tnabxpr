@@ -10,29 +10,29 @@ image    images/pygame-ce-logo.png  -
 #sprite  SHEET                      NAME                   INDEX
 sprite   card-kitbash               frame-tl                   0
 sprite   card-kitbash               frame-tr                   1
-sprite   card-kitbash               frame-l                    9
-sprite   card-kitbash               frame-r                   10
+sprite   card-kitbash               frame-ml                   9
+sprite   card-kitbash               frame-mr                  10
 sprite   card-kitbash               frame-bl                  18
 sprite   card-kitbash               frame-br                  19
 
 sprite   card-kitbash               background-tl              2
 sprite   card-kitbash               background-tr              3
-sprite   card-kitbash               background-l              11
-sprite   card-kitbash               background-r              12
+sprite   card-kitbash               background-ml             11
+sprite   card-kitbash               background-mr             12
 sprite   card-kitbash               background-bl             20
 sprite   card-kitbash               background-br             21
 
 sprite   card-kitbash               back-solid-tl              4
 sprite   card-kitbash               back-solid-tr              5
-sprite   card-kitbash               back-solid-l              13
-sprite   card-kitbash               back-solid-r              14
+sprite   card-kitbash               back-solid-ml             13
+sprite   card-kitbash               back-solid-mr             14
 sprite   card-kitbash               back-solid-bl             22
 sprite   card-kitbash               back-solid-br             23
 
 sprite   card-kitbash               back-checkered-tl          6
 sprite   card-kitbash               back-checkered-tr          7
-sprite   card-kitbash               back-checkered-l          15
-sprite   card-kitbash               back-checkered-r          16
+sprite   card-kitbash               back-checkered-ml         15
+sprite   card-kitbash               back-checkered-mr         16
 sprite   card-kitbash               back-checkered-bl         24
 sprite   card-kitbash               back-checkered-br         25
 
