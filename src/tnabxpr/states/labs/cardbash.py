@@ -44,25 +44,32 @@ SUITS = list(chain(CACHE['collection']['health'],
                    CACHE['collection']['poison'],
                    CACHE['collection']['health']))
 
-COLORS = [C.COLORS.kenney_white,
-          C.COLORS.kenney_darkbrown,
-          C.COLORS.kenney_brown,
-          C.COLORS.kenney_lightbrown,
-          C.COLORS.kenney_orange,
-          C.COLORS.kenney_yellow,
-          C.COLORS.kenney_green,
-          C.COLORS.kenney_blue]
+COLORS = [pygame.Color(C.COLORS.kenney_white),
+          pygame.Color(C.COLORS.kenney_darkbrown),
+          pygame.Color(C.COLORS.kenney_brown),
+          pygame.Color(C.COLORS.kenney_lightbrown),
+          pygame.Color(C.COLORS.kenney_orange),
+          pygame.Color(C.COLORS.kenney_yellow),
+          pygame.Color(C.COLORS.kenney_green),
+          pygame.Color(C.COLORS.kenney_blue)]
+
+
+def complement(col):
+    return pygame.Color(int(col) ^ 0xffffff00)
 
 
 def generate_card(renderer):
-    front = CardFront(suit=f'tileset_legacy.{choice(SUITS)}',
-                      color=choice(COLORS), scale=2)
-    back = CardBack(pattern=choice(list(CardBackFace)))
+    base_color = choice(COLORS)
+    suit_color = complement(base_color)
+
+    front = CardFront(suit=f'tileset_legacy.{choice(SUITS)}', color=suit_color)
+    back = CardBack(pattern=choice(list(CardBackFace)), color=suit_color)
     card = Cardbash(front,
                     back,
-                    border_color=choice(COLORS),
-                    background_color=choice(COLORS))
-    return kitbash_card(card, sheet='card-kitbash', renderer=renderer)
+                    border_color='black',
+                    background_color=base_color)
+    res = kitbash_card(card, sheet='card-kitbash', renderer=renderer)
+    return res
 
 
 sm = StateMachine()
@@ -81,7 +88,7 @@ class State(_StateTemplate):
         self.state = next(self.walker)
 
 
-        self.cd_switch = Cooldown(0.5)
+        self.cd_switch = Cooldown(0.25)
 
     def restart(self, from_state, result):
         super().restart()
@@ -112,7 +119,6 @@ class State(_StateTemplate):
         self.state = next(self.walker)
 
     def phase_run(self, dt):
-        return
         if self.cd_switch.cold():
             self.cd_switch.reset()
             self.front, self.back = generate_card(self.app.renderer)
@@ -128,9 +134,6 @@ class State(_StateTemplate):
         super().draw()
 
         screen = self.app.logical_rect
-        # self.front.draw(dstrect=self.front.get_rect(center=(screen.width / 3, screen.centery)))
-        # self.front.draw(dstrect=self.front.get_rect(center=(2 * screen.width / 3, screen.centery)))
-
-        t = CACHE['texture']['card-kitbash']
-        r = CACHE['atlas']['card-kitbash']['frame-tl']
-        t.draw(srcrect=pygame.Rect(0, 0, 16, 16), dstrect=r)
+        pos = vec2(screen.center)
+        self.back.draw(dstrect=self.front.get_rect(center=pos + vec2(10, 0)))
+        self.front.draw(dstrect=self.front.get_rect(center=pos - vec2(10, 0)))
