@@ -1,13 +1,14 @@
 #!/bin/bash
 
 cmd=$1; shift 1
+[ $# != 0 ] && items="$@" || items="*.git"
+
+lazy () {
+    lazygit
+}
 
 status () {
     git status "$@"
-}
-
-lg () {
-    lazygit
 }
 
 pull () {
@@ -18,9 +19,7 @@ refresh () {
     uv pip install .
 }
 
-for r in *.git; do
-    [ "$1" ] && [ "$1" != "$r" ] && continue
-
+for r in $items; do
     pushd $r
     $cmd $r
     popd
