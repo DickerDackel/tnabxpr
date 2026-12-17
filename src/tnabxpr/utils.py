@@ -1,5 +1,6 @@
 from pathlib import Path
 from random import random
+from typing import Any
 
 import glm
 import pygame
@@ -9,6 +10,37 @@ import tinyecs.compsys as cs
 
 from ddframework.cache import Cache
 from glm import vec2
+
+
+class Preserve:
+    """Context manager to temporarily change a class attribute.
+
+    :param object: The object that holds the attribute
+    :param attribute: The name of the attribute to preserve
+    :param value: The value to set temporarily
+    :param none_means_nop: If this is true and the given value is None, don't even assign it
+
+    Use this e.g. to change renderer.draw_color or texture.color.
+    """
+
+    def __init__(self, obj: object, attr: str, value: Any, none_means_nop: bool = False) -> None:
+        self.obj = obj
+        self.attr = attr
+        self.value = value
+        self.none_means_nop = none_means_nop
+
+    def __enter__(self):
+        if not (self.value is None and self.none_means_nop):
+            self.preserve = getattr(self.obj, self.attr)
+            setattr(self.obj, self.attr, self.value)
+
+        return self
+
+    def __exit__(self, exception, message, stacktrace):
+        if not (self.value is None and self.none_means_nop):
+            setattr(self.obj, self.attr, self.preserve)
+
+        return False
 
 
 def add_followup(eid, fn):

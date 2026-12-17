@@ -69,4 +69,12 @@ FONTS = SimpleNamespace(
 COLORS = SimpleNamespace(
     background=pygame.Color('darkslategrey'),
     default=pygame.Color('limegreen'),
+    kenney_white=pygame.Color('#cfc6b8'),
+    kenney_darkbrown=pygame.Color('#3e2723'),
+    kenney_brown=pygame.Color('#7a444a'),
+    kenney_lightbrown=pygame.Color('#bf7958'),
+    kenney_orange=pygame.Color('#cfc6b8'),
+    kenney_yellow=pygame.Color('#f4b41b'),
+    kenney_green=pygame.Color('#38d973'),
+    kenney_blue=pygame.Color('#3cacd7'),
 )
