@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from pathlib import Path
 from random import random
 from typing import Any
@@ -12,34 +13,22 @@ from ddframework.cache import Cache
 from glm import vec2
 
 
-class Preserve:
+@contextmanager
+def preserve(obj, attr, value):
     """Context manager to temporarily change a class attribute.
 
     :param object: The object that holds the attribute
     :param attribute: The name of the attribute to preserve
     :param value: The value to set temporarily
-    :param none_means_nop: If this is true and the given value is None, don't even assign it
 
     Use this e.g. to change renderer.draw_color or texture.color.
     """
-
-    def __init__(self, obj: object, attr: str, value: Any, none_means_nop: bool = False) -> None:
-        self.obj = obj
-        self.attr = attr
-        self.value = value
-        self.none_means_nop = none_means_nop
-
-    def __enter__(self):
-        if not (self.value is None and self.none_means_nop):
-            self.preserve = getattr(self.obj, self.attr)
-            setattr(self.obj, self.attr, self.value)
-
-        return self
-
-    def __exit__(self, exception, message, stacktrace):
-        if not (self.value is None and self.none_means_nop):
-            setattr(self.obj, self.attr, self.preserve)
-
+    save = getattr(obj, attr)
+    setattr(obj, attr, value)
+    try:
+        yield value
+    finally:
+        setattr(obj, attr, save)
         return False
 
 
