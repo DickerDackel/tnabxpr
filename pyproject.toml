@@ -26,7 +26,13 @@ dependencies = [
     'patternengine @ git+https://github.com/dickerdackel/patternengine',
     'pgcooldown',
     'rpeasings',
-    'tinyecs[all]',
+    'tinyecs @ git+https://github.com/dickerdackel/tinyecs',
+    'tinyecs-compsys @ git+https://github.com/dickerdackel/tinyecs-compsys',
+    'tinyecs-compsys-base @ git+https://github.com/dickerdackel/tinyecs-compsys-base',
+    'tinyecs-compsys-dynamics @ git+https://github.com/dickerdackel/tinyecs-compsys-dynamics',
+    'tinyecs-compsys-sdl2 @ git+https://github.com/dickerdackel/tinyecs-compsys-sdl2',
+    'tinyecs-compsys-patternengine @ git+https://github.com/dickerdackel/tinyecs-compsys-patternengine',
+    # 'tinyecs[all]',
 ]
 
 [project.scripts]
