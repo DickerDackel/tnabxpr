@@ -49,14 +49,16 @@ class State(_StateTemplate):
         ...
 
     def restart(self, from_state, result):
-        super().restart()
+        super().restart(from_state, result)
         ...
 
     def dispatch_events(self, events):
         super().dispatch_events(events)
         for e in events:
-           if e.type == pygame.KEYDOWN:
-               ...
+            if e.type == pygame.KEYDOWN:
+                if e.key == pygame.K_p:
+                    pause_all_sounds()
+                    self.app.push(Pause(self.app), StackPermissions.DRAW)
            elif e.type == pygame.MOUSEBUTTONDOWN:
                ...
            elif e.type == pygame.MOUSEBUTTONUP:
