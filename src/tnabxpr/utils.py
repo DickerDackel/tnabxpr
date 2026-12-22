@@ -12,6 +12,7 @@ import tinyecs.compsys as cs
 from ddframework.cache import Cache
 from glm import vec2
 
+import tnabxpr.globals as G
 
 @contextmanager
 def preserve(obj, attr, value):
@@ -239,3 +240,9 @@ def load_media(fname: str, assets: Path, cache: Cache, renderer: sdl2.Renderer) 
 
             case _:
                 raise ValueError(f'Unexpected command {" ".join(entry)}')
+
+
+def pil_to_texture(pil_img):
+    buffer = pil_img.tobytes()
+    image = pygame.image.frombytes(buffer, pil_img.size, 'RGBA')
+    return sdl2.Texture.from_surface(G.renderer, image)
