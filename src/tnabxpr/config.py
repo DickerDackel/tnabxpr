@@ -17,6 +17,8 @@ HIGHSCORE_FILE = STATE_DIRECTORY / 'highscores.json'
 
 ASSETS = files('tnabxpr.assets')
 
+WORLD = SCREEN.scale_by(1.25)
+
 ROWS, COLUMNS = 22, 16
 TILESIZE = 16
 
